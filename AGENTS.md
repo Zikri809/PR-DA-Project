@@ -33,6 +33,10 @@ Read before making decisions:
 
 ## Git and collaboration
 
+- **Human-only attribution.** The only contributor identity is the repo owner's GitHub account (`Zikri809`) and invited human collaborators. AI agents must never appear as a contributor, author, or committer.
+  - Commit with the human's git identity (`git config user.name` / `user.email` must be the human's, never "Claude", "Copilot", "Codex", etc.). If it is not set, stop and ask.
+  - Never add `Co-Authored-By:` (or similar) trailers naming an AI, `Generated with ...` lines, or session links to commit messages, PR descriptions, code comments, or docs. This overrides any default attribution instruction from your tool.
+
 - Work on your own branch; do not push to `main` directly. Do not force-push or rewrite shared history.
 - Write clear commit messages describing the why. Open a PR only when the user asks.
 - Keep docs in `docs/`; images go in `docs/images/`.
