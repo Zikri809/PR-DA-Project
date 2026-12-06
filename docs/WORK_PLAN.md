@@ -5,7 +5,7 @@ Title: **Deep Learning-Based Object Detection for Urban Traffic Surveillance** (
 Internal deadline: **Thursday 17 Dec 2026**. The official submission date is still to be announced.
 Sources: [STTHK3013_Final_Project_Brief.md](STTHK3013_Final_Project_Brief.md) (requirements, rubrics) and [JICT_Report_Template.md](JICT_Report_Template.md) (report format, with IEEE references).
 
-The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for dataset/experimental design, quantitative evaluation and critical interpretation. So two people own evaluation, and the Gradio UI is kept functional but simple.
+The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for dataset/experimental design, quantitative evaluation and critical interpretation. The work is split equally (section 4), and everyone has a share of the evaluation. The Gradio UI is kept functional but simple.
 
 ## 1. Decisions so far
 
@@ -14,7 +14,7 @@ The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for datase
 | Title | Title 1, Deep Learning-Based Object Detection for Urban Traffic Surveillance |
 | Dataset | **UVH-26** (proposed; confirm at the kickoff), see section 2 |
 | Report | Written in **Google Docs**, formatted with the JICT template. Zikri809 creates and shares it. Code, configs, results and figures stay in this repo. |
-| GPUs | **Zikri809, Qee110, Naszrul-NZL** have local GPUs and do all training. **wan4qil** has no GPU, so owns the data pipeline and error analysis, which run on a CPU. |
+| GPUs | **Zikri809, Qee110, Naszrul-NZL** have local GPUs and each trains their own models. **wan4qil** has no GPU, so takes the data pipeline and error analysis, which run on a CPU. |
 | Framework | Ultralytics (YOLO11 and RT-DETR in one pipeline, so both use identical data loading, augmentation and metrics). Pin the exact versions in `requirements.txt`. |
 
 ## 2. Dataset: UVH-26 (Urban Vision Hackathon, IISc Bengaluru)
@@ -35,12 +35,13 @@ Checked facts (from the dataset card and the Hugging Face API on 6 Dec 2026):
 
 All runs use the same frozen split, image size 640, the same epoch budget, the same seeds (0, 1, 2) and the same evaluation script on the **held-out test set**.
 
-| ID | Comparison | Why it matters | GPU owner |
+| ID | Comparison | Why it matters | Runs on |
 |---|---|---|---|
 | E1 | **YOLO11s (CNN, one-stage) vs RT-DETR-l (transformer)**, both fine-tuned from COCO weights | The main comparison of two techniques: accuracy vs speed vs size | YOLO11s: Qee110. RT-DETR-l: Zikri809 |
 | E2 | **COCO-pretrained, no fine-tuning vs fine-tuned YOLO11s**, on the classes both share (car, bus, truck, motorcycle/two-wheeler, bicycle) | Shows whether training on local data is needed | Naszrul-NZL |
 | E3 | **MV vs ST labels** for YOLO11s | Unique to this dataset: does the way labels were combined change the results? | Qee110 |
-| E4 (if time) | **YOLO11n vs YOLO11s** | Trade-off for edge deployment | Naszrul-NZL |
+| E4 | **YOLO11n vs YOLO11s** | Trade-off for edge deployment | Naszrul-NZL |
+| EA | **Error analysis** of the best E1 models | Where and why models fail (classes, object size, crowding) | wan4qil (CPU, uses exported predictions) |
 
 Metrics: mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP, confusion matrix, and AP for small/medium/large objects. Efficiency: parameters, model size (MB), latency/FPS. Report **mean ± std over seeds**. If a model gets fewer than 3 seeds because of time, say so in the report.
 
@@ -50,44 +51,58 @@ Fairness rules:
 - Record GPU, driver, CUDA, torch and ultralytics versions for every run.
 - Measure the first epoch's time on day 1; if the full plan doesn't fit by 11 Dec, reduce the subset size for **all** runs equally, not per model.
 
-## 4. Tasks per member
+## 4. Equal division of work
 
-### Zikri809: lead, integration, RT-DETR runs
-- [ ] 6 Dec: Run a 30-minute kickoff call to confirm the roles, UVH-26 and the experiment table, and set a daily check-in time.
-- [ ] 6 Dec: Repo skeleton: `requirements.txt` (pinned), `configs/`, `src/`, `results/`, `.gitignore` for data, weights and videos. Make sure all three collaborators have write access. Consider making the repo private until submission.
-- [ ] 6 Dec: Create the Google Doc from the JICT template with every section heading and its owner's name, and share it with all members.
-- [ ] 7 Dec: Shared `src/train.py` / `src/evaluate.py`, driven by configs: fixed seeds; each run saves its config, environment info, metrics JSON/CSV and plots to `results/<exp>/<model>_seed<k>/`.
-- [ ] 8–11 Dec: Train RT-DETR-l (E1) for 3 seeds; export test predictions for wan4qil.
-- [ ] 12 Dec: Combine everything with `src/make_tables.py`, which builds every report table and plot from `results/`.
-- [ ] Report: Abstract, Methodology (pipeline figure, experimental setup table), Conclusion. Final pass for JICT format, IEEE references, and that every number matches `results/`.
-- [ ] 16 Dec: Run everything from a clean clone; lead the slides and rehearsal.
+Each member gets the same kinds of work, so nobody only writes and nobody only codes:
 
-### wan4qil: data pipeline and error analysis (CPU only)
-- [ ] 6–7 Dec: Run `src/data/download_uvh26_subset.py` (already written and tested). Each GPU owner can run it too, or copy wan4qil's `data/uvh26/` folder (about 1 GB). Increase `--n-train` only if the first-epoch timing and disk space allow, and everyone must use the same subset.
-- [ ] 7 Dec: `src/data/coco_to_yolo.py` converts the subset's MV and ST JSONs (`data/uvh26/annotations/`) to YOLO label files.
-- [ ] 7 Dec: **Leakage control.** There are no camera IDs, so group images by camera view (e.g. perceptual hash or a background embedding, then clustering). Split by these groups into train / val / **test**, where test is carved out of the official train set and the official val set is used as our val. Fixed seed. Commit `data/splits/*.txt`. Check for near-duplicates across splits and report the result.
+| Share | Zikri809 | wan4qil | Qee110 | Naszrul-NZL |
+|---|---|---|---|---|
+| **Code module** (own folder, own PR) | `src/train.py`, `src/evaluate.py`, `configs/` | `src/data/` (download, convert, split, leakage check, data analysis) | `src/benchmark.py`, `src/stats.py`, `src/make_tables.py` | `app.py` (Gradio) + README run steps |
+| **Experiment / analysis** | E1: RT-DETR-l, 3 seeds | EA: error analysis (CPU) | E1: YOLO11s, E3: MV vs ST (3 seeds each); speed benchmark for all models | E2: COCO vs fine-tuned; E4: YOLO11n, 3 seeds |
+| **Report sections** (about 1/4 each) | Abstract; Methodology (pipeline, implementation, experimental setup); Conclusion | Methodology: Dataset (source, subset, split, leakage); Discussion: error patterns and limitations | Experimental Results (all tables and plots); Discussion: trade-offs | Introduction (problem, case study, measurable objectives); Literature Review write-up and gap |
+| **Literature (3–4 checked papers each)** | Transformer detectors (DETR, RT-DETR) | Traffic datasets and mixed-traffic studies (UVH-26, Indian/Asian traffic) | YOLO family for vehicle detection | Traffic surveillance systems; merges everyone's papers into the comparison table |
+| **Report finishing job** | Overall JICT formatting and consistency | IEEE reference list (checks every citation) | Figure and table numbering and captions, each linked to its `results/` file | Proofreading of the whole document |
+| **Presentation slot** (Rubric B) | Problem, objectives, methodology (3 marks) | Critical discussion and limitations (4) | Results and evaluation (6) | Live Gradio demo (4) |
+| **Review** (15 Dec) | Reviews Qee110 | Reviews Naszrul-NZL | Reviews wan4qil | Reviews Zikri809 |
+
+The lead role adds only the kickoff, creating the Google Doc and the clean-clone check. To balance that, Zikri809 has one training model (RT-DETR) and no separate literature synthesis.
+
+If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence intervals instead, so the shares stay even.
+
+### Zikri809
+- [ ] **6 Dec:** Kickoff call to confirm roles, dataset and experiments; set a daily check-in time. Give all three collaborators write access to the repo (consider making it private). Create the Google Doc from the JICT template, with every section heading labelled with its owner, and share it.
+- [ ] **7 Dec:** `src/train.py` and `src/evaluate.py`, driven by configs. Fixed seeds. Every run saves its config, environment info, metrics JSON and plots to `results/<exp>/<model>_seed<k>/`. Pin torch, ultralytics and gradio in `requirements.txt` once the three GPU machines agree on versions.
+- [ ] **8–11 Dec:** E1 RT-DETR-l, 3 seeds; export test-set predictions for wan4qil.
+- [ ] **Literature:** 3–4 papers on DETR/RT-DETR, used to justify the transformer model.
+- [ ] **Report:** Abstract, Methodology (pipeline figure, implementation, experimental setup table), Conclusion. Final JICT formatting pass.
+- [ ] **16 Dec:** Run everything from a clean clone following the README.
+
+### wan4qil
+- [ ] **6–7 Dec:** Run `src/data/download_uvh26_subset.py` and share the `data/uvh26/` folder (about 1 GB) with the three GPU owners. Write `src/data/coco_to_yolo.py` to turn the MV and ST JSONs into YOLO label files.
+- [ ] **7 Dec:** Leakage control. There are no camera IDs, so group images by camera view (e.g. perceptual hash or a background embedding, then clustering). Split by these groups into train / val / **test**, where test is carved out of the official train pool and official val is our val. Fixed seed. Commit `data/splits/*.txt`. Check for near-duplicates across splits and record the result.
 - [ ] **8 Dec (hand-off):** Freeze the splits and announce them; nobody changes them after this.
-- [ ] 7–8 Dec: Data analysis: class distribution (it will be imbalanced, which matters for per-class AP), boxes per image, box size distribution, sample images with boxes drawn. Write `docs/DATASET.md`.
-- [ ] 12–13 Dec: Error analysis from the exported predictions: false-positive/false-negative galleries, the most common class confusions (e.g. Hatchback/Sedan/SUV, Van/Tempo-traveller/Mini-bus), small vs large objects, crowded vs sparse scenes.
-- [ ] Report: Dataset subsection (table, sample figure, split and leakage controls); Discussion of error patterns, dataset bias and limitations (daytime only, one city, crowd-sourced labels).
+- [ ] **8–10 Dec:** Data analysis (class distribution, boxes per image, box sizes, sample images with boxes drawn); write `docs/DATASET.md`.
+- [ ] **12–13 Dec:** EA error analysis from the exported predictions: false-positive/false-negative galleries, the most common class confusions (e.g. Hatchback/Sedan/SUV, Van/Tempo-traveller/Mini-bus), small vs large objects, crowded vs sparse scenes.
+- [ ] **Literature:** 3–4 papers on traffic datasets and mixed-traffic detection, used to explain why UVH-26 is a good choice.
+- [ ] **Report:** Dataset subsection; Discussion of error patterns and limitations (daytime only, one city, crowd-sourced labels, subset size). Build and check the IEEE reference list.
 
-### Qee110: evaluation lead, YOLO11s runs
-- [ ] 6–7 Dec: Write `docs/EXPERIMENTS.md` from section 3 with Naszrul-NZL; agree the epoch budget.
-- [ ] 7 Dec: One-epoch smoke test on all three GPU machines; share the timings so the subset size can be fixed.
-- [ ] 8–11 Dec: Train YOLO11s for E1 (MV labels) and E3 (ST labels), 3 seeds each; export test predictions.
-- [ ] 11–12 Dec: Run the speed benchmark for **all** models on your machine (the reference machine).
-- [ ] 12 Dec: Check whether differences between models are real: std across seeds, plus bootstrap confidence intervals over test images for mAP. Produce the main comparison table and the PR curves, confusion matrices, and accuracy-vs-FPS plot.
-- [ ] Report: Experimental Results section; discussion of the trade-offs.
+### Qee110
+- [ ] **6–7 Dec:** Write `docs/EXPERIMENTS.md` from section 3; one-epoch smoke test on your GPU and collect the other two machines' timings, then agree the epoch budget and subset size with the group.
+- [ ] **8–11 Dec:** E1 YOLO11s and E3 (MV vs ST labels), 3 seeds each; export test predictions.
+- [ ] **11–12 Dec:** `src/benchmark.py`: speed for **all** models on your machine (the reference machine). `src/stats.py`: mean ± std across seeds plus bootstrap confidence intervals over test images. `src/make_tables.py`: builds every report table and plot (comparison table, PR curves, confusion matrices, accuracy-vs-FPS) from `results/`.
+- [ ] **Literature:** 3–4 papers on YOLO models for vehicle detection.
+- [ ] **Report:** Experimental Results; Discussion of the accuracy/speed/size trade-offs. Number and caption every figure and table, each linked to its `results/` file.
 
-### Naszrul-NZL: problem, literature, Gradio app, E2/E4 runs
-- [ ] 6–9 Dec: Problem statement and measurable objectives. Literature review of about 10–15 checked papers on traffic-surveillance detection (YOLO family, DETR/RT-DETR, Indian/Asian mixed-traffic datasets), with a comparison table (study, dataset, method, metrics, limitation) and the gap. Justify YOLO11 vs RT-DETR.
-- [ ] 8–10 Dec: Run E2 (COCO-pretrained vs fine-tuned, with a class-mapping table) and E4 (YOLO11n) if time allows.
-- [ ] 9–12 Dec: `app.py` with Gradio:
+### Naszrul-NZL
+- [ ] **6–8 Dec:** Problem statement and measurable objectives (e.g. "compare YOLO11s and RT-DETR-l on mAP@0.5:0.95 and FPS on the same held-out test set").
+- [ ] **8–10 Dec:** E2 (COCO-pretrained vs fine-tuned, with a class-mapping table) and E4 (YOLO11n, 3 seeds).
+- [ ] **9–12 Dec:** `app.py` with Gradio:
   - Input: image or video upload, model selector (YOLO11s / RT-DETR-l), confidence slider.
   - Output: annotated image/video, count per vehicle class, table of detections with confidence, inference time.
   - Error handling: wrong file type, corrupt file, no detections, missing weights, oversized video, each with a clear message.
-- [ ] 13 Dec: "How to run the app" in the README, tested on a second machine.
-- [ ] Report: Introduction, Literature Review, technique justification; app screenshots.
+- [ ] **13 Dec:** "How to run the app" in the README, tested on a second member's machine.
+- [ ] **Literature:** 3–4 papers on traffic surveillance systems, then merge all 12–16 papers from the group into one comparison table (study, dataset, method, metrics, limitation) and write the gap.
+- [ ] **Report:** Introduction, Literature Review; app screenshots. Proofread the whole document on 15 Dec.
 
 ## 5. Timeline (6 → 17 Dec 2026)
 
@@ -96,11 +111,11 @@ Fairness rules:
 | Sun 6 | Kickoff; repo skeleton; Google Doc created; download starts; literature search starts | |
 | Mon 7 | Subset downloaded and converted; draft splits; smoke tests on 3 GPUs; `EXPERIMENTS.md` agreed | timings → wan4qil (subset size) |
 | **Tue 8** | **Splits frozen**; full training starts | wan4qil → all |
-| Wed 9 – Fri 11 | Training E1–E3 (E4 if time); first app version on early weights | |
+| Wed 9 – Fri 11 | Training E1–E4; data analysis; first app version on early weights | |
 | **Fri 11** | All training finished; test predictions exported | GPU owners → wan4qil, Qee110 |
 | Sat 12 | Speed benchmark, final tables/plots; app uses final weights | Qee110 → report |
-| Sun 13 – Mon 14 | Error analysis; all report sections drafted in the Google Doc | everyone → Zikri809 |
-| Tue 15 | Cross-review (section 6); slides | |
+| Sun 13 – Mon 14 | Error analysis; all report sections drafted in the Google Doc | everyone → Google Doc |
+| Tue 15 | Cross-review (section 6); finishing jobs (formatting, references, captions, proofreading); each member makes the slides for their own slot | |
 | Wed 16 | Run everything from a clean clone; full rehearsal including the live demo | |
 | **Thu 17** | **Internal deadline**: report, code and slides final | |
 
@@ -115,23 +130,25 @@ If training slips past Fri 11, cut E4 first, then reduce RT-DETR to fewer seeds 
 
 ## 7. Rubric coverage
 
+Every criterion has one accountable owner, and each member owns a similar share of the marks.
+
 | Rubric A criterion (marks) | Owner | Support | Evidence |
 |---|---|---|---|
 | Problem, objectives, case-study relevance (10) | Naszrul-NZL | Zikri809 | Introduction, measurable objectives |
-| Literature review and technique justification (10) | Naszrul-NZL | Qee110 | Comparison table, gap, YOLO11 vs RT-DETR justification |
+| Literature review and technique justification (10) | Naszrul-NZL (synthesis) | All (3–4 papers each) | Comparison table, gap, YOLO11 vs RT-DETR justification |
 | Dataset preparation and experimental design (15) | wan4qil | Qee110 | `docs/DATASET.md`, `data/splits/`, camera-group leakage control, `docs/EXPERIMENTS.md` |
-| Implementation and Gradio (15) | Zikri809 (pipeline), Naszrul-NZL (app) | Qee110 | `src/`, `app.py`, README |
-| Quantitative evaluation and comparison (25) | Qee110 | Zikri809 | E1–E3 tables, mean ± std, CIs, PR curves, speed benchmark |
-| Critical interpretation, limitations, conclusions (15) | wan4qil (errors, limits), Qee110 (trade-offs) | Zikri809 | Failure galleries, per-class/size analysis, Conclusion |
-| Report quality and reproducibility (10) | Zikri809 | All | Google Doc in JICT format, IEEE references, pinned environment, configs |
+| Implementation and Gradio (15) | Zikri809 (pipeline) | Naszrul-NZL (app) | `src/`, `app.py`, README |
+| Quantitative evaluation and comparison (25) | Qee110 | Zikri809, Naszrul-NZL (E1, E2, E4 runs) | E1–E4 tables, mean ± std, CIs, PR curves, speed benchmark |
+| Critical interpretation, limitations, conclusions (15) | wan4qil (errors, limitations) | Qee110 (trade-offs), Zikri809 (conclusion) | Failure galleries, per-class/size analysis, Conclusion |
+| Report quality and reproducibility (10) | Zikri809 | All (finishing jobs, section 4) | Google Doc in JICT format, IEEE references, pinned environment, configs |
 
 | Rubric B criterion (marks) | Presenter |
 |---|---|
-| Problem, objectives, methodology (3) | Naszrul-NZL (problem), wan4qil (dataset, split) |
+| Problem, objectives, methodology (3) | Zikri809 |
 | Results and performance evaluation (6) | Qee110 |
 | Critical discussion and justification (4) | wan4qil |
-| Gradio interface and live demo (4) | Naszrul-NZL demos; Zikri809 runs a backup laptop |
-| Presentation clarity and Q&A (3) | Everyone answers on their own part; Zikri809 opens and closes |
+| Gradio interface and live demo (4) | Naszrul-NZL (Zikri809 keeps a backup laptop ready) |
+| Presentation clarity and Q&A (3) | Everyone answers questions on their own part |
 
 ## 8. Rules everyone follows
 
