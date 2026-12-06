@@ -41,6 +41,25 @@ Read before making decisions:
 - Write clear commit messages describing the why. Open a PR only when the user asks.
 - Keep docs in `docs/`; images go in `docs/images/`.
 
+## Keeping agent instructions small
+
+Agent-facing text costs context on every task. Add text only when code cannot do the job.
+
+1. **Check before prose.** Before you add a rule here, ask if a test, lint, type or CI check can enforce it. If yes, write the check and add no prose.
+2. **Classify every claim** in each agent-facing file (this file, `CLAUDE.md`, skills, rule files, docs that agents read):
+   - Restates code or types: delete it.
+   - Mechanically enforceable: convert it to a check, then delete the prose.
+   - Judgment call: keep it, in one line.
+3. **Ablation before keeping.** Run this audit before each milestone, and before you add any skill or large doc for agents.
+   - Pick 1 or 2 real tasks from this repo. Give each an objective rubric and probe tests.
+   - Write the prune rule **before** you run, in `docs/agent-evals/<date>.md`. Example: drop the larger text set unless its median beats the smaller set by at least 2 points out of 100.
+   - Run 3 fresh, isolated replicates per condition. The commits differ only in the text under test. A: full instructions and skills. B: domain-only instructions. C: this file's minimal root text only.
+   - Check the transcripts. Record which files the agent opened and which only sat in the prompt.
+   - Grade blind. Strip branch names, SHAs and notes from the diffs. Use a separate judge model plus automated probe tests.
+4. **Report and prune.** Save the scorecard, the never-opened files, and where extra text helped or hurt. Delete everything that fails the prune rule. Turn each recurring failure into a test or lint, not new prose.
+
+Checks that can replace prose here (not built yet): no AI trailers in commit messages, every line in `requirements.txt` pinned with `==`, no tracked file over 5 MB, every run folder has `config.yaml` and `env.json`.
+
 ## Updating these rules
 
 Keep this file short and factual. Tool-specific files (e.g. `CLAUDE.md`) must only point here, not duplicate it.

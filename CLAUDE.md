@@ -1,5 +1,7 @@
 @AGENTS.md
 
+Instruction hygiene (audit, ablation, prune rule): see AGENTS.md > Keeping agent instructions small.
+
 ## Attribution (repeated here on purpose, see AGENTS.md > Git and collaboration)
 
 - No AI may appear as a contributor, author, or committer. Commit only as the human's git identity (`Zikri809`).
