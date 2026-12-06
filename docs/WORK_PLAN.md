@@ -12,8 +12,10 @@ The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for datase
 | Item | Decision |
 |---|---|
 | Title | Title 1, Deep Learning-Based Object Detection for Urban Traffic Surveillance |
-| Dataset | **UVH-26** (proposed; confirm at the kickoff), see section 2 |
-| Report | Written in **Google Docs**, formatted with the JICT template. Zikri809 creates and shares it. Code, configs, results and figures stay in this repo. |
+| Dataset | **UVH-26** (confirmed 6 Dec), see section 2 |
+| Report | **[Google Doc](https://docs.google.com/document/d/1cM7hq8jkJ_NBu25knTggaRa99G4oHMVQt9V8TYe9G_Q/edit)** (shared with all members). It has a JICT skeleton with each section's owner and issue number. Code, configs, results and figures stay in this repo. |
+| Tasks | **[GitHub issues](https://github.com/Zikri809/PR-DA-Project/issues)** #1–#26, one per task, with milestones M1 (8 Dec) to M4 (17 Dec). Close an issue from the PR that finishes it (`Closes #n`). |
+| Kickoff | Done 6 Dec: roles and dataset confirmed; collaborators invited. |
 | GPUs | **Zikri809, Qee110, Naszrul-NZL** have local GPUs and each trains their own models. **wan4qil** has no GPU, so takes the data pipeline and error analysis, which run on a CPU. |
 | Framework | Ultralytics (YOLO11 and RT-DETR in one pipeline, so both use identical data loading, augmentation and metrics). Pin the exact versions in `requirements.txt`. |
 
@@ -70,7 +72,8 @@ The lead role adds only the kickoff, creating the Google Doc and the clean-clone
 If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence intervals instead, so the shares stay even.
 
 ### Zikri809
-- [ ] **6 Dec:** Kickoff call to confirm roles, dataset and experiments; set a daily check-in time. Give all three collaborators write access to the repo (consider making it private). Create the Google Doc from the JICT template, with every section heading labelled with its owner, and share it.
+- [x] **6 Dec:** Kickoff, repo access, Google Doc skeleton with section owners, GitHub issues.
+- [ ] Assign Naszrul-NZL to #19–#24 once they accept the repo invite.
 - [ ] **7 Dec:** `src/train.py` and `src/evaluate.py`, driven by configs. Fixed seeds. Every run saves its config, environment info, metrics JSON and plots to `results/<exp>/<model>_seed<k>/`. Pin torch, ultralytics and gradio in `requirements.txt` once the three GPU machines agree on versions.
 - [ ] **8–11 Dec:** E1 RT-DETR-l, 3 seeds; export test-set predictions for wan4qil.
 - [ ] **Literature:** 3–4 papers on DETR/RT-DETR, used to justify the transformer model.
