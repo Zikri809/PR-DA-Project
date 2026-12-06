@@ -1,0 +1,16 @@
+# Datasets, weights, videos and run outputs are never committed (AGENTS.md rule 4).
+data/*
+!data/splits/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+runs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env

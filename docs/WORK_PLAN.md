@@ -26,7 +26,9 @@ Checked facts (from the dataset card and the Hugging Face API on 6 Dec 2026):
 - Official split is **train (80%) / val (20%) only, with no test set**. COCO JSON format.
 - Two label sets for the same images: **MV** (majority vote) and **ST** (STAPLE consensus).
 - License **CC BY 4.0**, not gated. Hugging Face: `iisc-aim/UVH-26`. Cite arXiv:2511.02563 (Sharma et al., IISc technical report, 2025).
-- **Size warning:** sampled images average about 3.4 MB (PNG), so the full set is roughly 90 GB (estimate). We download a subset (section 4, wan4qil).
+- **Disk:** the full set is roughly 90 GB of PNGs (estimate from sampled files), so **we never download all of it**. `src/data/download_uvh26_subset.py` fetches one PNG at a time, saves a 1280x720 JPEG (about 265 KB, measured on a 30-image test) and deletes the PNG. Disk use at a time stays at one image.
+  - Default subset: 3,000 train-pool + 800 val images, which is **about 1 GB on disk** (estimate from the test). Download traffic is about 13 GB, since each PNG still has to be fetched once.
+  - Command: `python src/data/download_uvh26_subset.py --n-train 3000 --n-val 800` (seed 42; the chosen files are recorded in `data/uvh26/subset_manifest.json`).
 - **Known limitations for the report:** daytime only (no night frames); one city; labels are crowd-sourced; **no camera ID is given**, so the same camera view can appear in both train and test unless we control for it (section 4).
 
 ## 3. Experiments (agree before training; write down in `docs/EXPERIMENTS.md`)
@@ -61,8 +63,8 @@ Fairness rules:
 - [ ] 16 Dec: Run everything from a clean clone; lead the slides and rehearsal.
 
 ### wan4qil: data pipeline and error analysis (CPU only)
-- [ ] 6–7 Dec: `src/data/download.py` downloads a **subset** with `huggingface_hub` (only selected folders), so we don't need the full ~90 GB. Agree the subset size with Qee110 after the first-epoch timing.
-- [ ] 7 Dec: `src/data/coco_to_yolo.py` converts the MV and ST JSONs to YOLO format (images converted to JPG to save space).
+- [ ] 6–7 Dec: Run `src/data/download_uvh26_subset.py` (already written and tested). Each GPU owner can run it too, or copy wan4qil's `data/uvh26/` folder (about 1 GB). Increase `--n-train` only if the first-epoch timing and disk space allow, and everyone must use the same subset.
+- [ ] 7 Dec: `src/data/coco_to_yolo.py` converts the subset's MV and ST JSONs (`data/uvh26/annotations/`) to YOLO label files.
 - [ ] 7 Dec: **Leakage control.** There are no camera IDs, so group images by camera view (e.g. perceptual hash or a background embedding, then clustering). Split by these groups into train / val / **test**, where test is carved out of the official train set and the official val set is used as our val. Fixed seed. Commit `data/splits/*.txt`. Check for near-duplicates across splits and report the result.
 - [ ] **8 Dec (hand-off):** Freeze the splits and announce them; nobody changes them after this.
 - [ ] 7–8 Dec: Data analysis: class distribution (it will be imbalanced, which matters for per-class AP), boxes per image, box size distribution, sample images with boxes drawn. Write `docs/DATASET.md`.
