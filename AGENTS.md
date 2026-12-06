@@ -19,7 +19,7 @@ Read before making decisions:
 - Assessment weight favours evaluation (CLO3, C5) over UI polish. Do not spend effort on interface appearance at the expense of evaluation.
 - The chosen project title and technique must be justified; the group's chosen title is recorded below once decided.
 
-**Chosen title:** _TBD (update this line when the group decides)_
+**Chosen title:** Title 1, "Deep Learning-Based Object Detection for Urban Traffic Surveillance" (decided 6 Dec 2026). Proposed dataset: UVH-26 (see `docs/WORK_PLAN.md`).
 
 ## Working rules
 
