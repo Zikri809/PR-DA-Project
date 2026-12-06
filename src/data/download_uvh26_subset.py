@@ -2,8 +2,9 @@
 
 UVH-26 (iisc-aim/UVH-26 on Hugging Face, CC BY 4.0) ships 1920x1080 PNGs of
 about 3.4 MB each. This script picks a seeded random subset of image ids,
-downloads ONE PNG at a time, re-encodes it as a resized JPEG and deletes the
-PNG, so peak extra disk use is a single image. It also writes COCO JSONs
+downloads a small bounded number of PNGs concurrently, re-encodes them as
+resized JPEGs and deletes each PNG, limiting peak extra disk use to that number
+of images. It also writes COCO JSONs
 (MV and ST label sets) filtered to the subset, with boxes rescaled to the new
 image size.
 
@@ -21,6 +22,7 @@ stays our validation set.
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import random
 import shutil
@@ -50,7 +52,11 @@ def list_image_paths(api: HfApi, split_dir: str) -> dict:
     return paths
 
 
-def filter_coco(coco: dict, keep_ids: set, scale: float) -> dict:
+def filter_coco(coco: dict, keep_file_names: set, scale: float) -> dict:
+    # MV and ST share image files but may use different COCO image IDs.
+    # Resolve IDs independently for each label set using globally unique names.
+    keep_ids = {img["id"] for img in coco["images"]
+                if Path(img["file_name"]).name in keep_file_names}
     images = []
     for img in coco["images"]:
         if img["id"] in keep_ids:
@@ -81,11 +87,19 @@ def main() -> None:
     ap.add_argument("--max-side", type=int, default=1280,
                     help="resize so the longest side is at most this (0 = keep 1920)")
     ap.add_argument("--quality", type=int, default=90, help="JPEG quality")
+    ap.add_argument("--workers", type=int, default=6,
+                    help="concurrent downloads (limits temporary PNG disk use)")
     args = ap.parse_args()
+    if args.workers < 1:
+        ap.error("--workers must be at least 1")
 
     api = HfApi()
     rng = random.Random(args.seed)
     tmp = Path(tempfile.mkdtemp(prefix="uvh26_"))
+    previous_manifest_path = args.out / "subset_manifest.json"
+    previous_manifest = {}
+    if previous_manifest_path.is_file():
+        previous_manifest = json.loads(previous_manifest_path.read_text(encoding="utf-8"))
     manifest = {"source": REPO, "license": "CC BY 4.0", "args": {
         k: str(v) for k, v in vars(args).items()}, "splits": {}}
 
@@ -100,10 +114,15 @@ def main() -> None:
                     cocos[ls] = json.load(f)
                 Path(p).unlink()
 
-            # Same images in MV and ST; sample ids from MV in a stable order.
-            all_imgs = sorted(cocos["MV"]["images"], key=lambda im: im["id"])
+            # Select from the filename intersection so MV and ST have identical
+            # image subsets even when the released ST labels cover fewer files.
+            st_file_names = {Path(im["file_name"]).name for im in cocos["ST"]["images"]}
+            all_imgs = sorted(
+                (im for im in cocos["MV"]["images"] if Path(im["file_name"]).name in st_file_names),
+                key=lambda im: im["id"],
+            )
             chosen = rng.sample(all_imgs, min(n, len(all_imgs)))
-            keep_ids = {im["id"] for im in chosen}
+            keep_file_names = {Path(im["file_name"]).name for im in chosen}
             w, h = chosen[0]["width"], chosen[0]["height"]
             scale = 1.0 if not args.max_side else min(1.0, args.max_side / max(w, h))
 
@@ -111,8 +130,15 @@ def main() -> None:
             img_dir = args.out / "images" / split
             img_dir.mkdir(parents=True, exist_ok=True)
 
-            for i, im in enumerate(chosen, 1):
+            def download_resize(index_and_image):
+                i, im = index_and_image
                 dst = img_dir / Path(im["file_name"]).with_suffix(".jpg").name
+                if dst.exists():
+                    try:
+                        with Image.open(dst) as existing:
+                            existing.verify()
+                    except Exception:
+                        dst.unlink()
                 if not dst.exists():
                     src = hf_hub_download(REPO, repo_paths[im["file_name"]],
                                           repo_type="dataset", local_dir=tmp)
@@ -122,14 +148,30 @@ def main() -> None:
                             pil = pil.resize((round(w * scale), round(h * scale)),
                                              Image.Resampling.LANCZOS)
                         pil.save(dst, "JPEG", quality=args.quality)
-                    Path(src).unlink()  # keep peak disk use to one PNG
-                if i % 100 == 0 or i == len(chosen):
-                    print(f"[{split}] {i}/{len(chosen)} images")
+                    Path(src).unlink()  # bound temporary PNG use to active workers
+                return i
+
+            with ThreadPoolExecutor(max_workers=args.workers) as executor:
+                futures = [executor.submit(download_resize, (i, im))
+                           for i, im in enumerate(chosen, 1)]
+                for future in as_completed(futures):
+                    i = future.result()
+                    if i % 100 == 0 or i == len(chosen):
+                        print(f"[{split}] completed {i}/{len(chosen)} images")
+
+            # If a prior successful run used a larger/different sample, prune
+            # only its recorded JPEGs that are no longer part of this subset.
+            old_files = set(previous_manifest.get("splits", {}).get(split, {}).get("files", []))
+            selected_stems = {Path(im["file_name"]).stem for im in chosen}
+            for stale_stem in old_files - selected_stems:
+                stale = img_dir / f"{stale_stem}.jpg"
+                if stale.is_file():
+                    stale.unlink()
 
             ann_dir = args.out / "annotations"
             ann_dir.mkdir(parents=True, exist_ok=True)
             for ls in LABEL_SETS:
-                sub = filter_coco(cocos[ls], keep_ids, scale)
+                sub = filter_coco(cocos[ls], keep_file_names, scale)
                 with open(ann_dir / f"{ls}_{split}.json", "w") as f:
                     json.dump(sub, f)
             manifest["splits"][split] = {

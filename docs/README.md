@@ -10,3 +10,5 @@ Images are in `images/project/` (UUM logo + page renders of the PDF) and `images
 ## Planning
 
 - [WORK_PLAN.md](WORK_PLAN.md): task division across the four members, mapped to the rubrics, with timeline and definition of done.
+- [TRAFFIC_DATASET_LITERATURE.md](TRAFFIC_DATASET_LITERATURE.md): checked traffic-dataset papers and comparison rows for the report.
+- [DATASET.md](DATASET.md): generated UVH-26 subset and split description (available after the subset analysis run).
