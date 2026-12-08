@@ -49,8 +49,8 @@ def env_info() -> dict:
             "python": platform.python_version(), "os": platform.platform()}
 
 
-def load_model(name: str):
-    return (RTDETR if name.startswith("rtdetr") else YOLO)(name)
+def load_model(name: str, *, architecture: str | None = None):
+    return (RTDETR if Path(architecture or name).stem.startswith("rtdetr") else YOLO)(name)
 
 
 def main() -> None:
@@ -71,12 +71,13 @@ def main() -> None:
 
     set_seed(args.seed)
     model = load_model(cfg["model"])
+    mosaic_settings = {"close_mosaic": cfg["close_mosaic"]} if "close_mosaic" in cfg else {}
     model.train(data=str(ROOT / cfg["data"]), imgsz=cfg["imgsz"], epochs=cfg["epochs"],
                 batch=cfg["batch"], workers=cfg["workers"], seed=args.seed,
                 optimizer=cfg["optimizer"], lr0=cfg["lr0"],  # fixed: "auto" switches with dataset size
                 deterministic=True,  # warn_only in Ultralytics, RT-DETR grid_sample stays non-deterministic
                  project=str(out.parent), name=out.name,
-                exist_ok=True)
+                exist_ok=True, **mosaic_settings)
     shutil.copy(args.config, out / "source_config.yaml")
 
 

@@ -1,0 +1,174 @@
+"""Summarize seed runs and re-evaluate COCO AP on paired bootstrap samples."""
+
+import argparse
+import copy
+import json
+import os
+from contextlib import redirect_stdout
+from pathlib import Path
+
+import numpy as np
+from pycocotools.coco import COCO
+from pycocotools.cocoeval import COCOeval
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def scores(evaluator: COCOeval) -> tuple[np.ndarray, list[float | None]]:
+    precision = evaluator.eval["precision"][:, :, :, 0, 0]
+    at_50 = precision[0]
+    ap = np.array([
+        at_50[at_50 >= 0].mean() if np.any(at_50 >= 0) else np.nan,
+        precision[precision >= 0].mean() if np.any(precision >= 0) else np.nan,
+    ])
+    curve = [float(row[row >= 0].mean()) if np.any(row >= 0) else None for row in at_50]
+    return ap, curve
+
+
+class CocoMatches:
+    """Cache per-image matches so resampling only repeats COCO accumulation."""
+
+    def __init__(self, ground_truth: dict, predictions: list[dict]):
+        gt = COCO()
+        gt.dataset = copy.deepcopy(ground_truth)
+        gt.createIndex()
+        image_ids = set(gt.imgs)
+        category_ids = set(gt.cats)
+        if any(p["image_id"] not in image_ids or p["category_id"] not in category_ids for p in predictions):
+            raise ValueError("A prediction references an image or category absent from ground truth")
+        if predictions:
+            detection = gt.loadRes(predictions)
+        else:
+            detection = COCO()
+            detection.dataset = {**ground_truth, "annotations": []}
+            detection.createIndex()
+        ev = COCOeval(gt, detection, "bbox")
+        # The overall AP uses COCO's all-area range and 100 detections per image.
+        ev.params.areaRng = ev.params.areaRng[:1]
+        ev.params.areaRngLbl = ["all"]
+        ev.params.maxDets = [100]
+        ev.evaluate()
+        self.matches = np.asarray(ev.evalImgs, dtype=object).reshape(len(ev.params.catIds), len(image_ids))
+        self.evaluator = ev
+        self.image_count = len(image_ids)
+
+    def rescore(self, positions: np.ndarray):
+        ev = self.evaluator
+        # Each occurrence of a sampled frame is a separate image for accumulation.
+        ev.evalImgs = self.matches[:, positions].flatten().tolist()
+        ev._paramsEval = copy.deepcopy(ev.params)
+        ev._paramsEval.imgIds = list(range(len(positions)))
+        params = copy.deepcopy(ev._paramsEval)
+        ev.accumulate(params)
+        return scores(ev)
+
+
+def summarize(values) -> dict:
+    values = np.asarray(values)
+    return {"mean": float(values.mean()), "std": float(values.std(ddof=1)) if len(values) > 1 else None,
+            "n": len(values)}
+
+
+def interval(values: np.ndarray) -> dict:
+    valid = values[np.isfinite(values)]
+    return {"lower": float(np.quantile(valid, 0.025)) if len(valid) else None,
+            "upper": float(np.quantile(valid, 0.975)) if len(valid) else None,
+            "valid_draws": len(valid)}
+
+
+def summarize_experiment(root: Path, groups: dict, draws: int, seed: int) -> dict:
+    reference = None
+    rows, cached = {}, {}
+    for label, runs in groups.items():
+        if not runs or len(runs) != len(set(runs)):
+            raise ValueError(f"{label}: provide at least one run and list each run once")
+        metrics, point, curves, matches = [], [], [], []
+        for run in runs:
+            test = root / run / "test"
+            gt = read_json(test / "ground_truth.json")
+            if not gt["images"] or not gt["annotations"]:
+                raise ValueError(f"{test}: test ground truth has no images or annotations")
+            if reference is None:
+                reference = gt
+            elif gt != reference:
+                raise ValueError(f"{test}: test ground truth differs within the comparison")
+            model = CocoMatches(gt, read_json(test / "predictions.json"))
+            ap, curve = model.rescore(np.arange(model.image_count))
+            metrics.append(read_json(test / "metrics.json"))
+            matches.append(model)
+            point.append(ap)
+            curves.append(curve)
+        cached[label] = matches
+        metrics_by_seed = {
+            key: summarize([row[key] for row in metrics if row.get(key, -1) >= 0])
+            for key in ("precision", "recall", "f1", "AP_small", "AP_medium", "AP_large")
+            if any(row.get(key, -1) >= 0 for row in metrics)
+        }
+        per_class = {}
+        for name in sorted({name for row in metrics for name in row.get("per_class", {})}):
+            per_class[name] = {
+                key: summarize([row["per_class"][name][key] for row in metrics if name in row.get("per_class", {})])
+                for key in ("AP50", "AP50_95")
+            }
+        rows[label] = {
+            "runs": runs, "metrics": {**metrics_by_seed,
+                                      "AP50": summarize(np.asarray(point)[:, 0]),
+                                      "AP50_95": summarize(np.asarray(point)[:, 1])},
+            "per_class_ultralytics": per_class,
+            "pr50": [float(value) for value in np.mean(curves, axis=0)],
+        }
+    n_images = len(reference["images"])
+    rng = np.random.default_rng(seed)
+    samples = {label: np.empty((draws, 2)) for label in rows}
+    for i in range(draws):
+        # Sorting preserves COCO's image order for tied detection confidences.
+        positions = np.sort(rng.integers(n_images, size=n_images))
+        for label, models in cached.items():
+            samples[label][i] = np.mean([model.rescore(positions)[0] for model in models], axis=0)
+    metric_names = ("AP50", "AP50_95")
+    for label, row in rows.items():
+        row["ci95"] = {key: interval(samples[label][:, j]) for j, key in enumerate(metric_names)}
+    baseline = next(iter(rows))
+    differences = {
+        label: {key: {
+            "difference": rows[label]["metrics"][key]["mean"] - rows[baseline]["metrics"][key]["mean"],
+            **interval(samples[label][:, j] - samples[baseline][:, j]),
+        } for j, key in enumerate(metric_names)}
+        for label in rows if label != baseline
+    }
+    return {"images": n_images, "groups": rows, "baseline": baseline, "paired_differences": differences}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True, help="JSON mapping experiments to groups and run directories")
+    parser.add_argument("--results", type=Path, default=Path("results"))
+    parser.add_argument("--draws", type=int, default=1000)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    if args.draws < 2:
+        parser.error("--draws must be at least two")
+    manifest = read_json(args.manifest)
+    if not manifest or any(len(groups) < 2 for groups in manifest.values()):
+        parser.error("Each experiment must specify at least two comparison groups")
+    output = {
+        "bootstrap_seed": args.seed,
+        "bootstrap_draws": args.draws,
+        "recall_grid": np.linspace(0, 1, 101).tolist(),
+        "experiments": {},
+    }
+    for name, groups in manifest.items():
+        print(f"Scoring {name}")
+        # Suppress pycocotools progress prints without retaining the whole bootstrap log.
+        with open(os.devnull, "w") as log, redirect_stdout(log):
+            output["experiments"][name] = summarize_experiment(args.results, groups, args.draws, args.seed)
+    path = args.results / "stats" / "summary.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    print(path)
+
+
+if __name__ == "__main__":
+    main()
