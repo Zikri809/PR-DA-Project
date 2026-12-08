@@ -43,7 +43,7 @@ Budget for the slowest machine and each owner's total runs, including validation
 | Machine | Configuration | One-epoch time |
 | --- | --- | --- |
 | Qee110 | YOLO11s on RTX 2050 | **23.19 s** including validation, measured on 8 December |
-| Zikri809 | RT-DETR-l on RTX 4050 | Awaiting timing on UVH-26 (memory check below) |
+| Zikri809 | RT-DETR-l on RTX 4050, batch 4 | **186.8 s** including validation, full frozen split, measured on 8 December |
 | Naszrul-NZL | YOLO11n | Awaiting timing |
 
 The RTX 2050 run used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. The measurement is the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
@@ -65,6 +65,17 @@ Zikri809 ran one epoch on 8 December on the RTX 4050 Laptop GPU (6 GB) with the 
 The runs at 8 and 16 did not stop with an error. Windows moved the extra data into shared system memory, which is much slower.
 
 All E1 to E4 configs now use batch **4** so the batch stays common. This is a proposal for the group to confirm in issue #13.
+
+The same epoch on the real frozen split (1,719 train, 800 val, MV labels, COCO weights, 4 workers) gives the same answer. The real images have about 12 boxes each, fewer than the generated ones.
+
+| Batch | GPU memory reserved | Epoch time including validation | Config |
+| --- | --- | --- | --- |
+| 4 | 3.6 GB | 186.8 s | `configs/smoke/rtdetr-l.yaml` |
+| 8 | 6.39 GB, exceeds the 6 GB GPU | 522.3 s | `configs/smoke/rtdetr-l_b8.yaml` |
+
+Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. At batch 4 the validation losses in that file are `nan`. Training losses and mAP have values. Check this in the first formal run.
+
+At batch 4, three RT-DETR-l seeds at 50 epochs take about 7.8 hours, excluding held-out evaluation and export.
 
 ### Budget
 
