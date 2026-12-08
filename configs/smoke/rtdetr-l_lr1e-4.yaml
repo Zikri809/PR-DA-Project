@@ -1,0 +1,13 @@
+# One-epoch RT-DETR-l check of the 0.0001 learning rate and zero warm-up bias rate.
+# A new name so that the timing run in results/smoke/rtdetr-l_seed0 stays as it is.
+exp: smoke
+model: rtdetr-l.pt
+data: data/uvh26/yolo_MV/data.yaml
+imgsz: 640
+epochs: 1
+batch: 4
+workers: 4
+close_mosaic: 0
+optimizer: AdamW
+lr0: 0.0001  # RT-DETR only, the rate its authors use, see docs/EXPERIMENTS.md
+warmup_bias_lr: 0.0
