@@ -2,6 +2,8 @@
 # Training stack (torch, ultralytics, gradio) gets pinned once the GPU machines agree on versions.
 huggingface_hub==2.6.0
 pillow==13.0.0
+numpy==2.5.3
+opencv-python==4.14.0.94  # camera-view grouping in make_camera_splits.py; ultralytics also needs opencv-python (>=4.7, !=4.13.0.90)
 pycocotools==2.0.11
 pyyaml==6.0.3
 faster-coco-eval==1.8.1  # Ultralytics installs it on the fly during val if missing
