@@ -24,7 +24,7 @@ The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for datase
 Why this dataset: it is a less common choice (released Nov 2025, unlike COCO/BDD100K/UA-DETRAC), it was captured by real **urban traffic surveillance cameras**, which matches the title exactly, and it has mixed-traffic classes that general datasets don't have (three-wheeler, tempo-traveller, LCV, ...).
 
 Checked facts (from the dataset card and the Hugging Face API on 6 Dec 2026):
-- 26,646 frames at 1080p from about 2,800 Bengaluru Safe City CCTV cameras, captured 06:00–18:00 IST in Feb 2025; 14 classes, with 316,220 majority-vote boxes (about 1.8M boxes drawn by annotators before consensus).
+- 26,646 frames at 1080p from about 2,800 Bengaluru Safe City CCTV cameras, captured 06:00–18:00 IST in Feb 2025. It has 14 classes, with 316,220 majority-vote boxes (about 1.8M boxes drawn by annotators before consensus).
 - Official split is **train (80%) / val (20%) only, with no test set**. COCO JSON format.
 - Two label sets for the same images: **MV** (majority vote) and **ST** (STAPLE consensus).
 - License **CC BY 4.0**, not gated. Hugging Face: `iisc-aim/UVH-26`. Cite arXiv:2511.02563 (Sharma et al., IISc technical report, 2025).
