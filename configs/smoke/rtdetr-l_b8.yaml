@@ -1,0 +1,11 @@
+# One-epoch RT-DETR-l timing on the frozen split. Keep its outputs apart from formal runs.
+exp: smoke
+model: rtdetr-l.pt
+data: data/uvh26/yolo_MV/data.yaml
+imgsz: 640
+epochs: 1
+batch: 8
+workers: 4
+close_mosaic: 0
+optimizer: AdamW
+lr0: 0.001
