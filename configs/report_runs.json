@@ -1,0 +1,10 @@
+{
+  "E1": {
+    "YOLO11s MV": ["E1/yolo11s_seed0", "E1/yolo11s_seed1", "E1/yolo11s_seed2"],
+    "RT-DETR-l MV": ["E1/rtdetr-l_seed0", "E1/rtdetr-l_seed1", "E1/rtdetr-l_seed2"]
+  },
+  "E3": {
+    "YOLO11s MV": ["E1/yolo11s_seed0", "E1/yolo11s_seed1", "E1/yolo11s_seed2"],
+    "YOLO11s ST": ["E3/yolo11s_st_seed0", "E3/yolo11s_st_seed1", "E3/yolo11s_st_seed2"]
+  }
+}

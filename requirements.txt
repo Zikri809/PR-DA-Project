@@ -1,9 +1,16 @@
 # Pinned dependencies. Add new ones here with exact versions (see AGENTS.md).
-# Training stack (torch, ultralytics, gradio) gets pinned once the GPU machines agree on versions.
+# Every GPU machine uses the same training stack. Install torch first from the CUDA 12.6 index:
+#   pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytorch.org/whl/cu126
+#   pip install -r requirements.txt
+torch==2.14.0
+torchvision==0.29.0
+ultralytics==8.4.163
+gradio==6.31.0
 huggingface_hub==2.6.0
-pillow==13.0.0
+pillow==12.0.0  # gradio 6.31.0 does not accept pillow 13
 numpy==2.5.3
 opencv-python==4.14.0.94  # camera-view grouping in make_camera_splits.py; ultralytics also needs opencv-python (>=4.7, !=4.13.0.90)
 pycocotools==2.0.11
 pyyaml==6.0.3
 faster-coco-eval==1.8.1  # Ultralytics installs it on the fly during val if missing
+matplotlib==3.10.9

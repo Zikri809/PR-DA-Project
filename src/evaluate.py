@@ -3,8 +3,8 @@
     python src/evaluate.py --run results/E1/yolo11s_seed0
 
 Reads <run>/weights/best.pt and the `test:` entry of the run's data yaml.
-Writes into <run>/test/: metrics.json, predictions.json (COCO format, for the
-error analysis), confusion matrix and PR curves (Ultralytics plots).
+Writes into <run>/test/: metrics.json, COCO predictions and ground truth,
+confusion matrix and PR curves (Ultralytics plots).
 
 Small/medium/large AP uses COCO size thresholds (32^2 and 96^2 px) on the
 resized 1280x720 images, built from the YOLO label files with pycocotools.
@@ -41,7 +41,8 @@ def yolo_gt_to_coco(images: list[Path], names: dict) -> dict:
             "categories": [{"id": int(i) + 1, "name": n} for i, n in names.items()]}
     ann_id = 1
     for p in images:
-        w, h = Image.open(p).size
+        with Image.open(p) as image:
+            w, h = image.size
         coco["images"].append({"id": int(p.stem), "file_name": p.name, "width": w, "height": h})
         lbl = Path(img2label_paths([str(p)])[0])
         if not lbl.exists():
@@ -61,7 +62,14 @@ def size_ap(gt: dict, pred_json: Path) -> dict:
     coco_gt = COCO()
     coco_gt.dataset = gt
     coco_gt.createIndex()
-    ev = COCOeval(coco_gt, coco_gt.loadRes(str(pred_json)), "bbox")
+    predictions = json.loads(pred_json.read_text(encoding="utf-8"))
+    if predictions:
+        detections = coco_gt.loadRes(predictions)
+    else:
+        detections = COCO()
+        detections.dataset = {**gt, "annotations": []}
+        detections.createIndex()
+    ev = COCOeval(coco_gt, detections, "bbox")
     ev.evaluate(); ev.accumulate(); ev.summarize()
     s = ev.stats  # COCO order: AP, AP50, AP75, APs, APm, APl, ...
     return {"AP_small": s[3], "AP_medium": s[4], "AP_large": s[5]}
@@ -79,18 +87,22 @@ def main() -> None:
     data_yaml = ROOT / (args.data or cfg["data"])
     set_seed(cfg.get("seed", args.seed))
 
-    model = load_model(str(run / "weights" / "best.pt"))
+    model = load_model(str(run / "weights" / "best.pt"), architecture=cfg["model"])
+    predictions = []
+    model.add_callback("on_val_end", lambda validator: predictions.extend(validator.jdict))
     r = model.val(data=str(data_yaml), split="test", imgsz=cfg["imgsz"], batch=cfg["batch"],
-                  save_json=True, plots=True, project=str(run), name="test", exist_ok=True)
+                  rect=False, save_json=True, plots=True, project=str(run), name="test", exist_ok=True)
     b = r.box
     names = r.names
     per_class = {names[int(c)]: {"AP50": float(b.ap50[i]), "AP50_95": float(b.all_ap[i].mean())}
                  for i, c in enumerate(b.ap_class_index)}
     metrics = {"mAP50": float(b.map50), "mAP50_95": float(b.map), "precision": float(b.mp),
-               "recall": float(b.mr), "f1": float(b.f1.mean()), "per_class": per_class}
+               "recall": float(b.mr), "f1": float(b.f1.mean()) if len(b.f1) else 0.0, "per_class": per_class}
 
     pred = Path(r.save_dir) / "predictions.json"
     gt = yolo_gt_to_coco(test_images(data_yaml), names)
+    pred.write_text(json.dumps(predictions), encoding="utf-8")
+    (pred.parent / "ground_truth.json").write_text(json.dumps(gt), encoding="utf-8")
     metrics.update(size_ap(gt, pred))
     (Path(r.save_dir) / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(json.dumps({k: v for k, v in metrics.items() if k != "per_class"}, indent=2))

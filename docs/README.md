@@ -10,6 +10,9 @@ Images are in `images/project/` (UUM logo + page renders of the PDF) and `images
 ## Planning
 
 - [WORK_PLAN.md](WORK_PLAN.md): task division across the four members, mapped to the rubrics, with timeline and definition of done.
+- [EXPERIMENTS.md](EXPERIMENTS.md): split-freeze criteria, smoke test, controlled comparisons and report commands.
+- [YOLO_VEHICLE_LITERATURE.md](YOLO_VEHICLE_LITERATURE.md): vehicle-detection papers and IEEE references for the literature review.
+- [UVH26_SPLIT_REVIEW.md](UVH26_SPLIT_REVIEW.md): review findings and checks on the smoke sample.
 - [TRAFFIC_DATASET_LITERATURE.md](TRAFFIC_DATASET_LITERATURE.md): checked traffic-dataset papers and comparison rows for the report.
 - [SPLITS.md](SPLITS.md): UVH-26 subset, camera-view split and leakage check result.
 - [DATASET.md](DATASET.md): generated UVH-26 subset and split description (available after the subset analysis run).
