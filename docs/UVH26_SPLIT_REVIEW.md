@@ -1,5 +1,7 @@
 # UVH-26 split and dataset-analysis review
 
+Status: this review covers the dHash splitter from PR #30. PR #31 replaced it with the ORB-verified splitter and froze the split. See [SPLITS.md](SPLITS.md) for the current method.
+
 Reviewed the scripts merged in [PR #30](https://github.com/Zikri809/PR-DA-Project/pull/30). Review of the frozen data requires the shared subset, the committed split lists, and the output of the final analysis run.
 
 - The splitter preserves official validation and checks pairwise dHash distance across partitions after representative clustering. A clean hash audit shows there are no pairs within the configured distance. Camera identity can still recur when changes in viewpoint or scene content produce distant hashes.

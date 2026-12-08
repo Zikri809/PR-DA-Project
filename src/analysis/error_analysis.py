@@ -147,7 +147,7 @@ def analyze(name: str, prediction_file: Path, ground_truth: dict, names: list[st
 
     counts = {index: Counter() for index in range(len(names))}
     confusion = Counter()
-    size_counts = Counter()
+    size_counts = defaultdict(Counter)
     density_counts = defaultdict(Counter)
     error_rows = []
     for image_id, item in ground_truth.items():

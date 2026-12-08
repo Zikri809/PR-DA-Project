@@ -5,7 +5,7 @@ model: yolo11s.pt
 data: data/uvh26/yolo_MV/data.yaml
 imgsz: 640
 epochs: 50
-batch: 16
+batch: 4  # RT-DETR-l exceeds 6 GB of GPU memory at 8 or 16, see docs/EXPERIMENTS.md
 workers: 4
 optimizer: AdamW
 lr0: 0.001

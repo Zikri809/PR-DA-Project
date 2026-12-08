@@ -2,7 +2,7 @@
 
 ## Freeze decision
 
-The working subset is **3,000 official-train-pool images and 800 official validation images**, sampled with seed 42. The group will confirm the subset size and epoch budget after comparing one-epoch timings. The existing training configurations specify a provisional **50 epochs** and batch size **16**. Keep these settings provisional until every trainer demonstrates that the common batch fits and their assigned runs fit before the 11 December handoff.
+The working subset is **3,000 official-train-pool images and 800 official validation images**, sampled with seed 42. The group will confirm the subset size and epoch budget after comparing one-epoch timings. The existing training configurations specify a provisional **50 epochs** and batch size **4**. Keep these settings provisional until every trainer demonstrates that the common batch fits and their assigned runs fit before the 11 December handoff.
 
 Use the same image manifest and camera-group train, validation and test lists for all experiments. Validation comes from official validation, and test comes from the official training pool. Archive the split lists and leakage audit with the subset manifest. If the group changes the subset before the freeze, regenerate the split once and use that split for every run.
 
@@ -24,7 +24,7 @@ Report mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP and AP by COCO
 
 Use a separate smoke dataset and output directory so the timing run cannot replace a formal result. Record the training and validation image counts, batch, image size, workers, seed, GPU and runtime. Share the measured one-epoch time with the group. If a timing comes from a smaller sample, repeat at the intended scale or treat the projection as provisional.
 
-The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official [YOLO11s checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt) at `data/smoke/yolo11s.pt`. Run from the repository root with the pinned requirements installed. On the RTX 2050, install the PyTorch and TorchVision versions from `requirements.txt` using the [CUDA 12.8 wheels](https://pytorch.org/get-started/previous-versions/) before installing the rest of the requirements.
+The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official [YOLO11s checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt) at `data/smoke/yolo11s.pt`. Run from the repository root with the pinned requirements installed. Every machine installs the same versions. Follow the two install commands at the top of `requirements.txt` (CUDA 12.6 wheels). The RTX 2050 timings below were measured before this pin, with an older stack.
 
 ```text
 python src/data/download_uvh26_subset.py --out data/smoke/uvh26 --n-train 128 --n-val 32
@@ -43,7 +43,7 @@ Budget for the slowest machine and each owner's total runs, including validation
 | Machine | Configuration | One-epoch time |
 | --- | --- | --- |
 | Qee110 | YOLO11s on RTX 2050 | **23.19 s** including validation, measured on 8 December |
-| Zikri809 | RT-DETR-l | Awaiting timing |
+| Zikri809 | RT-DETR-l on RTX 4050 | Awaiting timing on UVH-26 (memory check below) |
 | Naszrul-NZL | YOLO11n | Awaiting timing |
 
 The RTX 2050 run used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. The measurement is the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
@@ -52,7 +52,23 @@ A second run used the same setup with batch size **16** and completed its epoch 
 
 The ST smoke checkpoint was evaluated on the same 26 MV test frames as the MV smoke checkpoint. Both evaluations exported byte-identical ground-truth files. This checked the E3 workflow on the smoke sample.
 
-Keep 3,000 train-pool and 800 validation images as the proposed subset and 50 epochs as the provisional budget. Using about 2,400 training images after the planned train/test partition and 800 validation images, a simple image-count extrapolation gives about 9 minutes per epoch and 46 hours for Qee110's six runs at 50 epochs. This estimate includes validation and excludes held-out evaluation and export. Confirm it with a full-subset timing and check the common batch size on all three GPUs before locking the schedule.
+### Batch size: RT-DETR-l memory check
+
+Zikri809 ran one epoch on 8 December on the RTX 4050 Laptop GPU (6 GB) with the pinned stack. The check used 32 generated 1280x720 images with 70 boxes each, an untrained model, 640 px, AMP and 0 workers. It measures memory only. It is not a timing for the budget and its scores mean nothing.
+
+| Model | Batch | GPU memory reserved (training log) |
+| --- | --- | --- |
+| RT-DETR-l | 16 | 11.9 GB, exceeds the 6 GB GPU |
+| RT-DETR-l | 8 | 6.34 GB, exceeds the 6 GB GPU |
+| RT-DETR-l | 4 | 3.33 GB, within the 6 GB GPU |
+
+The runs at 8 and 16 did not stop with an error. Windows moved the extra data into shared system memory, which is much slower.
+
+All E1 to E4 configs now use batch **4** so the batch stays common. This is a proposal for the group to confirm in issue #13.
+
+### Budget
+
+Keep 3,000 train-pool and 800 validation images as the proposed subset and 50 epochs as the provisional budget. The frozen split has 1,719 training and 800 validation images (see `SPLITS.md`). Scaling the RTX 2050 batch 4 timing by image count gives about 7 minutes per epoch and 36 hours for Qee110's six runs at 50 epochs. This estimate includes validation and excludes held-out evaluation and export. Confirm it with a full-subset timing on the pinned stack before locking the schedule.
 
 ## Report generation
 
