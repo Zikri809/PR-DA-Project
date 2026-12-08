@@ -1,0 +1,12 @@
+batch: 4
+close_mosaic: 0
+config: configs/smoke/rtdetr-l.yaml
+data: data/uvh26/yolo_MV/data.yaml
+epochs: 1
+exp: smoke
+imgsz: 640
+lr0: 0.001
+model: rtdetr-l.pt
+optimizer: AdamW
+seed: 0
+workers: 4
