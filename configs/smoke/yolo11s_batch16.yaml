@@ -1,0 +1,11 @@
+# Same MV timing probe as yolo11s.yaml at the proposed common batch size.
+exp: smoke
+model: data/smoke/yolo11s.pt
+data: data/smoke/uvh26/yolo_MV/data.yaml
+imgsz: 640
+epochs: 1
+batch: 16
+workers: 0
+close_mosaic: 0
+optimizer: AdamW
+lr0: 0.001

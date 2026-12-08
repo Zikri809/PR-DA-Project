@@ -1,0 +1,11 @@
+# Verify that ST training can be evaluated against the MV smoke test labels.
+exp: smoke
+model: data/smoke/yolo11s.pt
+data: data/smoke/uvh26/yolo_ST/data.yaml
+imgsz: 640
+epochs: 1
+batch: 4
+workers: 0
+close_mosaic: 0
+optimizer: AdamW
+lr0: 0.001

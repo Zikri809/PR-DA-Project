@@ -29,8 +29,11 @@ The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic a
 ```text
 python src/data/download_uvh26_subset.py --out data/smoke/uvh26 --n-train 128 --n-val 32
 python src/data/make_camera_splits.py --root data/smoke/uvh26
-python src/data/coco_to_yolo.py --root data/smoke/uvh26 --label-set MV
+python src/data/coco_to_yolo.py --root data/smoke/uvh26
 python src/train.py --config configs/smoke/yolo11s.yaml --seed 0
+python src/train.py --config configs/smoke/yolo11s_batch16.yaml --seed 0
+python src/train.py --config configs/smoke/yolo11s_st.yaml --seed 0
+python src/evaluate.py --run results/smoke/yolo11s_st_seed0 --data data/smoke/uvh26/yolo_MV/data.yaml
 ```
 
 Read the first `time` value in `results/smoke/yolo11s_seed0/results.csv` for the epoch timing, `env.json` for the runtime, and `data/smoke/splits/camera_group_report.json` for the actual split counts.
@@ -45,17 +48,19 @@ Budget for the slowest machine and each owner's total runs, including validation
 
 The RTX 2050 run used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. The measurement is the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
 
+A second run used the same setup with batch size **16** and completed its epoch in **23.33 s**, including validation. The training log reported 4.03 GB of reserved GPU memory, so confirm memory headroom on the frozen subset. The time is saved in `results/smoke/yolo11s_batch16_seed0/results.csv`.
+
+The ST smoke checkpoint was evaluated on the same 26 MV test frames as the MV smoke checkpoint. Both evaluations exported byte-identical ground-truth files. This checked the E3 workflow on the smoke sample.
+
 Keep 3,000 train-pool and 800 validation images as the proposed subset and 50 epochs as the provisional budget. Using about 2,400 training images after the planned train/test partition and 800 validation images, a simple image-count extrapolation gives about 9 minutes per epoch and 46 hours for Qee110's six runs at 50 epochs. This estimate includes validation and excludes held-out evaluation and export. Confirm it with a full-subset timing and check the common batch size on all three GPUs before locking the schedule.
 
 ## Report generation
 
-For E1 and E3, train the YOLO11s configs below for seeds 0, 1 and 2 after the freeze. E3 reuses the E1 MV checkpoints and test predictions. Evaluate the ST checkpoints with the same MV test ground truth.
+After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2 and scores both on the MV test labels. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs.
 
 ```text
-python src/train.py --config configs/E1/yolo11s.yaml --seed 0
-python src/train.py --config configs/E3/yolo11s_st.yaml --seed 0
-python src/evaluate.py --run results/E1/yolo11s_seed0
-python src/evaluate.py --run results/E3/yolo11s_st_seed0 --data data/uvh26/yolo_MV/data.yaml
+python src/run_yolo_comparisons.py --preflight
+python src/run_yolo_comparisons.py
 ```
 
 Use validation to pick the checkpoint for each configuration before benchmarking. Run every model in the same benchmark invocation with one `--model LABEL ARCH CHECKPOINT` entry per model. Match labels to the comparison manifest. The timing includes preprocessing, inference and postprocessing of already decoded images. It uses synchronized wall time and includes a separate warm-up. Checkpoint sizes use decimal MB.
