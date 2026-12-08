@@ -8,4 +8,5 @@ batch: 4
 workers: 4
 close_mosaic: 0
 optimizer: AdamW
-lr0: 0.001
+lr0: 0.0001  # RT-DETR only, the rate its authors use, see docs/EXPERIMENTS.md
+warmup_bias_lr: 0.0

@@ -60,11 +60,14 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, help="override, for the dry run only")
     args = ap.parse_args()
 
+    if not torch.cuda.is_available():
+        ap.exit(1, "No CUDA GPU found. Install torch with the CUDA line in requirements.txt.")
     cfg = yaml.safe_load(Path(args.config).read_text())
     cfg["config"] = args.config
+    out = run_dir(cfg, args.seed)
     if args.epochs:
         cfg["epochs"] = args.epochs
-    out = run_dir(cfg, args.seed)
+        out = out.with_name(f"{out.name}_dryrun")  # never overwrite a formal run
     out.mkdir(parents=True, exist_ok=True)
     (out / "config.yaml").write_text(yaml.safe_dump({**cfg, "seed": args.seed}))
     (out / "env.json").write_text(json.dumps(env_info(), indent=2))
@@ -75,6 +78,8 @@ def main() -> None:
     model.train(data=str(ROOT / cfg["data"]), imgsz=cfg["imgsz"], epochs=cfg["epochs"],
                 batch=cfg["batch"], workers=cfg["workers"], seed=args.seed,
                 optimizer=cfg["optimizer"], lr0=cfg["lr0"],  # fixed: "auto" switches with dataset size
+                # Ultralytics sets this to 0 only for optimizer "auto". Its default 0.1 is too high for AdamW.
+                warmup_bias_lr=cfg["warmup_bias_lr"],
                 deterministic=True,  # warn_only in Ultralytics, RT-DETR grid_sample stays non-deterministic
                  project=str(out.parent), name=out.name,
                 exist_ok=True, **mosaic_settings)

@@ -17,7 +17,7 @@ The choice has limits that the report must state.
 
 - The two models are not matched in size. Ultralytics lists YOLO11s at 9.4 million parameters and 21.6 GFLOPs [7]. E1 compares two practical models and cannot assign a difference to attention alone.
 - The literature does not predict a winner. RT-DETR led in the CCTV study [3], but YOLO11s scored higher than the smaller RT-DETR-R18 in the roadside study [4].
-- E1 gives both models the same initial learning rate, 0.001. The RT-DETR authors train with 0.0001 [2], so our setting may not be the best one for RT-DETR.
+- E1 uses initial learning rate 0.001 for YOLO11s and 0.0001 for RT-DETR-l, the rate its authors use [2]. Neither rate was tuned on our data.
 
 ## IEEE references
 

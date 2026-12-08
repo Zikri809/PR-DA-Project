@@ -9,7 +9,23 @@ data/*
 *.avi
 *.mov
 runs/
-results/
+# Run outputs stay local, except the small files that report numbers come from.
+# Share weights and predictions.json through Drive.
+results/**
+!results/**/
+!results/**/config.yaml
+!results/**/source_config.yaml
+!results/**/env.json
+!results/**/args.yaml
+!results/**/results.csv
+!results/**/comparison_inputs.json
+!results/**/metrics.json
+!results/stats/summary.json
+!results/benchmark/summary.json
+!results/report/*
+!results/error_analysis/**/*.csv
+!results/error_analysis/**/summary.json
+!results/leak_audit/hits.json
 __pycache__/
 *.pyc
 .venv/

@@ -9,3 +9,4 @@ workers: 0
 close_mosaic: 0
 optimizer: AdamW
 lr0: 0.001
+warmup_bias_lr: 0.0

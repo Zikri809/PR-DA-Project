@@ -25,17 +25,31 @@ Method:
 |---|---|---|
 | train (`data/splits/train.txt`) | 1,719 | 1,333 |
 | val = official val (`val.txt`) | 800 | 654 |
-| test (`test.txt`) | 430 | 341 |
-| removed: train-pool images showing the same view as an official-val image (`removed_train_val_overlap.txt`) | 851 | — |
+| test (`test.txt`) | 396 | 312 |
+| removed: train-pool images showing the same view as an official-val image (`removed_train_val_overlap.txt`) | 851 | n/a |
+| removed from test on 8 Dec 2026 by the all-pairs audit below (`removed_test_cross_view.txt`) | 34 | 29 |
 
-Full details, every verified pair and every group are in `data/splits/camera_group_report.json`.
+Full details, every verified pair and every group are in `data/splits/camera_group_report.json`. That report describes the split before the audit, so it lists 430 test images. If you run `make_camera_splits.py` again, run `python src/data/audit_test_leakage.py apply` after it.
+
+## All-pairs audit of the test set (8 Dec 2026)
+
+The split script compares each image only with its nearest thumbnail neighbours. So it can miss a shared camera view.
+
+1. `python src/data/audit_test_leakage.py scan` ran the same ORB test on every test image against every train and val image (1,083,170 pairs). It flagged 124 of 430 test images.
+2. We checked the flagged images by eye. Many matches were false. 30 test images showed the same camera as a train or val image.
+3. 4 more test images were in the same view group as one of those 30. They show the same camera too.
+4. `python src/data/audit_test_leakage.py apply` removed the 34 images from `test.txt`. Train and val did not change.
+
+The verdicts are in `data/splits/test_leak_review.csv`. The test set now has 4,524 boxes with MV labels and 4,839 with ST labels.
+
+Rule used: we removed a test image when it came from the same camera as a train or val image, also if the camera had turned a little. We kept a test image when another camera at the same junction showed part of the same place.
 
 ## Leakage check result
 
 - **Official UVH-26 train and val share cameras.** 851 of our 3,000 train-pool images (28%) show the same camera view as at least one of the 800 val images. They were removed so val stays the official val.
-- After the split, **0 verified same-view pairs cross train/val/test**: this holds by construction, and the script asserts it.
+- After the split, 0 verified same-view pairs crossed train/val/test. This holds only for the candidate pairs of the split script. The all-pairs audit above found 34 test images that this check missed.
 - Second check (thumbnail correlation, independent of ORB): no image in train, test or val has a nearest neighbour in another split with correlation of 0.9 or more. The 99th percentile of nearest-neighbour correlation across splits is 0.70–0.72.
 - Why ORB replaced dHash: the first version grouped by dHash alone (threshold 8). It put 3,405 of its 3,569 groups as single images, and a visual check of its train/test pairs with thumbnail correlation of 0.6–0.9 showed the same camera view in both splits. That split was discarded before the freeze.
 - Threshold choice: visual checks of random verified pairs showed same-camera views for nearly all pairs at 10 or more inliers (13+: 7 of 7; 10–12: 6 of 7), and mostly different views at 8–9 inliers (2 of 7 same). A wrong merge only makes the split more conservative.
 
-Limitations (for the report): these are visual view groups, not camera IDs. A view is missed if its images are not among each other's 40 nearest neighbours, for example night/IR frames of a daytime view, or a camera that moved. The removal also makes our val/test results not directly comparable with numbers reported on the official UVH-26 val split.
+Limitations (for the report): these are visual view groups, not camera IDs. The all-pairs audit covers test against train and val, but it can still miss a view that ORB cannot match, for example night/IR frames of a daytime view. The check by eye was done only once, so a person should spot-check the verdicts before the report cites them. Train and val were not compared pair by pair, so they can still share a camera. Some test images show a junction that another camera also covers in train or val. The removal also makes our val/test results not directly comparable with numbers reported on the official UVH-26 val split.

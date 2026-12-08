@@ -11,20 +11,24 @@ Use the same image manifest and camera-group train, validation and test lists fo
 | ID | Question | Configurations | Test reference |
 | --- | --- | --- | --- |
 | E1 | How do the one-stage CNN and transformer compare? | COCO-initialized YOLO11s and RT-DETR-l, fine-tuned on MV | MV; all project classes |
-| E2 | What does target-domain fine-tuning add? | COCO-pretrained YOLO11s and the E1 fine-tuned YOLO11s | MV; shared classes only. Map car, bus, truck, motorcycle/two-wheeler and bicycle before scoring. Publish the exact label map. |
-| E3 | How does annotation consensus affect detection? | E1 YOLO11s trained on MV and YOLO11s trained on ST, paired by seed | MV for both. ST-scored sensitivity checks, if reported, must likewise score both models on ST. |
+| E2 | What does target-domain fine-tuning add? | COCO-pretrained YOLO11s and the E1 fine-tuned YOLO11s | MV, five shared classes, run with `src/evaluate_e2.py`. The proposed label map is in that script. Publish it in the report. |
+| E3 | How does annotation consensus affect detection? | E1 YOLO11s trained on MV and YOLO11s trained on ST, paired by seed | Both models scored on MV labels and again on ST labels. Report both, because each label set favours the model trained on it. |
 | E4 | What accuracy and resource trade-off comes with the smaller YOLO model? | E1 YOLO11s and YOLO11n fine-tuned on MV | MV; all project classes |
 | EA | Which objects and scenes are hardest for the E1 models? | Validation-selected checkpoints from both E1 configurations | MV; report class confusions, false positives and negatives, and performance by object size and scene density |
 
-Use seeds 0, 1 and 2 for fine-tuning. The fixed COCO-pretrained E2 model needs a single run. Train at 640 pixels and keep the epoch budget, batch, optimizer, learning rate and augmentation settings common. Record any architecture-specific settings required by the implementations. Select checkpoints using validation. Run test evaluation after selection and retain the run config, environment, predictions and metrics. Record the GPU, driver, CUDA runtime, Python, PyTorch and Ultralytics versions.
+Use seeds 0, 1 and 2 for fine-tuning. The fixed COCO-pretrained E2 model needs a single run. Train at 640 pixels and keep the epoch budget, batch, optimizer and augmentation settings common. Record any architecture-specific settings required by the implementations. Select checkpoints using validation. Run test evaluation after selection and retain the run config, environment, predictions and metrics. Record the GPU, driver, CUDA runtime, Python, PyTorch and Ultralytics versions.
 
-Report mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP and AP by COCO object-size bin. Include precision–recall curves and confusion matrices. Report mean and sample standard deviation over available seeds, with the seed count stated for each configuration. Use paired test-image resampling to describe uncertainty in mAP differences and keep the seed variability visible separately. Benchmark latency, FPS, parameter count and checkpoint size on the Qee110 machine, with the same images, batch, resolution and timed stages for every model.
+Learning rate: AdamW with `lr0` 0.001 for the YOLO models. RT-DETR-l uses 0.0001, the rate its authors use. This is an architecture-specific setting and the report must state it.
+
+Warm-up: every config sets `warmup_bias_lr: 0.0`. Ultralytics does this by itself only for `optimizer: auto`. With a named optimizer it keeps 0.1, which is too high for AdamW. The timing runs of 8 December used 0.1.
+
+Report mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP and AP by COCO object-size bin. Precision, recall and F1 count all boxes together at confidence 0.25 and IoU 0.5. State the number of test boxes next to per-class and size results, because some classes have very few. Include precision–recall curves and confusion matrices. Report mean and sample standard deviation over available seeds, with the seed count stated for each configuration. Use paired test-image resampling to describe uncertainty in mAP differences and keep the seed variability visible separately. Benchmark latency, FPS, parameter count and checkpoint size on the Qee110 machine, with the same images, batch, resolution and timed stages for every model.
 
 ## Smoke test and scheduling
 
 Use a separate smoke dataset and output directory so the timing run cannot replace a formal result. Record the training and validation image counts, batch, image size, workers, seed, GPU and runtime. Share the measured one-epoch time with the group. If a timing comes from a smaller sample, repeat at the intended scale or treat the projection as provisional.
 
-The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official [YOLO11s checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt) at `data/smoke/yolo11s.pt`. Run from the repository root with the pinned requirements installed. Every machine installs the same versions. Follow the two install commands at the top of `requirements.txt` (CUDA 12.6 wheels). The RTX 2050 timings below were measured before this pin, with an older stack.
+The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official [YOLO11s checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt) at `data/smoke/yolo11s.pt`. Run from the repository root with the pinned requirements installed. Every machine installs the same versions. Follow the two install commands at the top of `requirements.txt` (CUDA 12.6 wheels). The RTX 2050 timings below were measured before this pin, with PyTorch 2.10.0 and Ultralytics 8.4.230, so repeat them on the pinned stack.
 
 ```text
 python src/data/download_uvh26_subset.py --out data/smoke/uvh26 --n-train 128 --n-val 32
@@ -73,7 +77,11 @@ The same epoch on the real frozen split (1,719 train, 800 val, MV labels, COCO w
 | 4 | 3.6 GB | 186.8 s | `configs/smoke/rtdetr-l.yaml` |
 | 8 | 6.39 GB, exceeds the 6 GB GPU | 522.3 s | `configs/smoke/rtdetr-l_b8.yaml` |
 
-Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. At batch 4 the validation losses in that file are `nan`. Cause: during training, Ultralytics runs validation in half precision. With that checkpoint, one of the 800 validation images (`839717.jpg`) overflows and gives `nan` outputs, which turns the average validation loss into `nan`. In full precision all batches are finite. `best.pt` is chosen by mAP, not by loss, and `src/evaluate.py` runs in full precision, so no setting changes. Training validation mAP can miss the detections of that one image. In the report, do not plot RT-DETR validation loss curves that contain `nan`.
+These two runs used the earlier rates (`lr0` 0.001 and the default warm-up bias rate 0.1). Each run folder records them in `source_config.yaml`. The config files now hold the new rates.
+
+Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. At batch 4 the validation losses in that file are `nan`. Cause: during training, Ultralytics runs validation in half precision. With that checkpoint, one of the 800 validation images (`839717.jpg`) overflows and gives `nan` outputs, which turns the average validation loss into `nan`. In full precision all batches are finite. `best.pt` is chosen by mAP, not by loss, and `src/evaluate.py` runs in full precision. Training validation mAP can miss the detections of that one image.
+
+One more epoch with the new rates (`configs/smoke/rtdetr-l_lr1e-4.yaml`) had finite validation losses. Its mAP@0.5:0.95 after that epoch was 0.063, against 0.154 with the old rates. Its epoch time was 174.8 s. One epoch inside the warm-up does not show how either rate ends after 50 epochs, and it does not rule out `nan` in a later epoch. Check `results.csv` of the first formal RT-DETR run, and do not plot a validation loss curve that contains `nan`.
 
 At batch 4, three RT-DETR-l seeds at 50 epochs take about 7.8 hours, excluding held-out evaluation and export.
 
@@ -83,7 +91,7 @@ Keep 3,000 train-pool and 800 validation images as the proposed subset and 50 ep
 
 ## Report generation
 
-After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2 and scores both on the MV test labels. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs.
+After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2 and scores both on the MV test labels. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs. If only the test split changed, it keeps the trained weights and runs the test evaluation again.
 
 ```text
 python src/run_yolo_comparisons.py --preflight
@@ -98,8 +106,8 @@ python src/stats.py --manifest configs/report_runs.json
 python src/make_tables.py
 ```
 
-The manifest lists E1 and E3 run directories relative to `results/`. Extend it with E2 once the COCO class-mapped evaluations exist and with E4 once its runs finish. List only completed seeds and report the resulting sample counts. Each listed run needs `test/ground_truth.json`, `test/predictions.json` and `test/metrics.json`. Re-run test evaluation on older checkpoint folders to produce the ground-truth export.
+The manifest lists E1, E2, E3 and E3_ST output directories relative to `results/`. Remove entries that have not run yet and add E4 once its runs finish. For E2, run `src/evaluate_e2.py` on the COCO weights and on each E1 YOLO11s checkpoint. List only completed seeds and report the resulting sample counts. Each listed directory needs `test/ground_truth.json`, `test/predictions.json` and `test/metrics.json`. Re-run test evaluation on older checkpoint folders to produce the ground-truth export.
 
-The report statistics compute overall COCO AP from the exported predictions with up to 100 detections per frame. They use percentile confidence intervals from paired test-image draws with replacement, keeping the evaluated seeds fixed. The paired interval measures test-image variability conditional on those checkpoints. Dependence between similar frames and variation from retraining both limit inference beyond this split. Precision, recall, F1 and per-class AP come from Ultralytics. The confidence threshold for its precision, recall and F1 summary can differ between runs because Ultralytics selects the operating point by peak mean F1. Treat those metrics as descriptive and use AP for the primary comparison. The size bins use COCO AP.
+The report statistics compute overall COCO AP from the exported predictions with up to 100 detections per frame. They use percentile confidence intervals from paired draws with replacement, keeping the evaluated seeds fixed. Each draw takes whole camera-view groups, because images from one view are not independent. The interval covers test-set variability for those checkpoints, not variation from retraining. Precision, recall and F1 come from `src/evaluate.py` at the fixed threshold above. Per-class AP comes from Ultralytics. The size bins use COCO AP.
 
 The numbered exhibits and their input-file paths are recorded in `results/report/exhibits.json`. The report skeleton reserves Tables 1–3 and Figures 1–2. The script defaults start after those, and both starting numbers are configurable.

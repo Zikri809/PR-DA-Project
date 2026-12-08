@@ -63,23 +63,39 @@ def run_script(script: str, *args: str) -> None:
     subprocess.run([sys.executable, f"src/{script}.py", *args], cwd=ROOT, check=True)
 
 
+def training_inputs(inputs: dict) -> dict:
+    """The recorded inputs without the test split, which training never reads."""
+    dataset = {key: {name: value for name, value in inputs["dataset"][key].items() if name not in ("test", "test.txt")}
+               for key in ("counts", "split_files_sha256")}
+    return {**inputs, "dataset": dataset}
+
+
 def run_one(config: Path, seed: int, dataset_state: dict) -> None:
     settings = yaml.safe_load((ROOT / config).read_text(encoding="utf-8"))
     run = ROOT / "results" / settings["exp"] / f"{config.stem}_seed{seed}"
     record = run / "comparison_inputs.json"
     inputs = {"dataset": dataset_state, "settings": settings, "seed": seed}
+    test_changed = False
     if not run.exists():
         run.mkdir(parents=True)
         record.write_text(json.dumps(inputs, indent=2) + "\n", encoding="utf-8")
         run_script("train", "--config", str(config), "--seed", str(seed))
-    elif not record.is_file() or json.loads(record.read_text(encoding="utf-8")) != inputs:
-        raise ValueError(f"{run} already exists with missing or different recorded inputs")
+    else:
+        recorded = json.loads(record.read_text(encoding="utf-8")) if record.is_file() else None
+        if recorded is None or training_inputs(recorded) != training_inputs(inputs):
+            raise ValueError(f"{run} already exists with missing or different recorded inputs")
+        test_changed = recorded != inputs
     with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
         epochs = [int(row["epoch"]) for row in csv.DictReader(stream)]
     if epochs != list(range(1, settings["epochs"] + 1)) or not (run / "weights" / "best.pt").is_file():
         raise ValueError(f"{run} did not finish its epoch budget. Its existing files have been preserved.")
-    if not all((run / "test" / name).is_file() for name in TEST_OUTPUTS):
-        run_script("evaluate", "--run", str(run), "--data", str(DATA / "yolo_MV" / "data.yaml"))
+    # Both models are scored on both label sets, so neither is judged only by the other's labels.
+    for labels, folder in (("MV", "test"), ("ST", "test_ST")):
+        if test_changed or not all((run / folder / name).is_file() for name in TEST_OUTPUTS):
+            run_script("evaluate", "--run", str(run), "--data", str(DATA / f"yolo_{labels}" / "data.yaml"),
+                       "--name", folder)
+    if test_changed:
+        record.write_text(json.dumps(inputs, indent=2) + "\n", encoding="utf-8")
     print(f"Ready for reporting: {run.relative_to(ROOT)}", flush=True)
 
 
