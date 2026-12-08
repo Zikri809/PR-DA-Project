@@ -73,7 +73,7 @@ The same epoch on the real frozen split (1,719 train, 800 val, MV labels, COCO w
 | 4 | 3.6 GB | 186.8 s | `configs/smoke/rtdetr-l.yaml` |
 | 8 | 6.39 GB, exceeds the 6 GB GPU | 522.3 s | `configs/smoke/rtdetr-l_b8.yaml` |
 
-Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. At batch 4 the validation losses in that file are `nan`. Training losses and mAP have values. Check this in the first formal run.
+Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. At batch 4 the validation losses in that file are `nan`. Cause: during training, Ultralytics runs validation in half precision. With that checkpoint, one of the 800 validation images (`839717.jpg`) overflows and gives `nan` outputs, which turns the average validation loss into `nan`. In full precision all batches are finite. `best.pt` is chosen by mAP, not by loss, and `src/evaluate.py` runs in full precision, so no setting changes. Training validation mAP can miss the detections of that one image. In the report, do not plot RT-DETR validation loss curves that contain `nan`.
 
 At batch 4, three RT-DETR-l seeds at 50 epochs take about 7.8 hours, excluding held-out evaluation and export.
 
