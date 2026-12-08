@@ -7,6 +7,10 @@ Example:
 
 The script applies one confidence and IoU threshold to every supplied model,
 then writes per-class, size, density, confusion, and visual error summaries.
+
+Matching ignores the class, so that confusions can be counted: a wrong-class box
+with a higher score takes the ground-truth box. Its precision and recall are
+therefore lower than those in test/metrics.json. Quote metrics.json for scores.
 """
 
 import argparse

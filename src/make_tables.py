@@ -17,7 +17,8 @@ METRICS = ("AP50", "AP50_95", "precision", "recall", "f1", "AP_small", "AP_mediu
 CAPTIONS = {
     "E1": "YOLO11s and RT-DETR-l on the held-out UVH-26 test split",
     "E2": "COCO-pretrained and fine-tuned YOLO11s on the shared classes",
-    "E3": "YOLO11s trained with majority-vote and STAPLE consensus labels",
+    "E3": "YOLO11s trained with majority-vote and STAPLE consensus labels, scored on MV labels",
+    "E3_ST": "YOLO11s trained with majority-vote and STAPLE consensus labels, scored on ST labels",
     "E4": "YOLO11s and YOLO11n on the held-out UVH-26 test split",
 }
 
@@ -66,7 +67,8 @@ def main() -> None:
         data = stats["experiments"][experiment]
         columns = ["Configuration", "Seeds", *(f"{key} (%)" for key in METRICS),
                    "AP50 95% CI", "AP50_95 95% CI", "AP50_95 delta vs baseline (pp)",
-                   "Delta 95% CI (pp)", "Latency (ms/image)", "FPS", "Parameters", "Checkpoint MB"]
+                   "Delta 95% CI (pp)", "Latency (ms/image)", "FPS", "Parameters", "Checkpoint MB",
+                   "Small boxes", "Medium boxes", "Large boxes"]
         rows = [columns]
         has_benchmark = False
         for label, group in data["groups"].items():
@@ -78,17 +80,18 @@ def main() -> None:
                          ci_cell(group["ci95"]["AP50"]), ci_cell(group["ci95"]["AP50_95"]),
                          "" if delta is None else f"{100 * delta['AP50_95']['difference']:+.2f}",
                          "" if delta is None else ci_cell(delta["AP50_95"]),
-                         *(speed.get(key, "") for key in ("latency_ms", "fps", "parameters", "size_mb"))])
+                         *(speed.get(key, "") for key in ("latency_ms", "fps", "parameters", "size_mb")),
+                         *(group.get("gt_boxes_by_size", {}).get(key, "") for key in ("small", "medium", "large"))])
         path = exhibit(f"table_{t:02d}_{experiment.lower()}.csv", f"Table {t}. {CAPTIONS[experiment]}",
                        stats_path, *([benchmark_path] if has_benchmark else []))
         write_csv(path, rows)
         t += 1
 
     if e1:
-        rows = [["Configuration", "Class", "AP50 (%)", "AP50_95 (%)", "Seeds"]]
+        rows = [["Configuration", "Class", "AP50 (%)", "AP50_95 (%)", "Seeds", "Test boxes"]]
         for label, group in e1["groups"].items():
             for category, ap in group["per_class_ultralytics"].items():
-                rows.append([label, category, metric_cell(ap["AP50"]), metric_cell(ap["AP50_95"]), ap["AP50"]["n"]])
+                rows.append([label, category, metric_cell(ap["AP50"]), metric_cell(ap["AP50_95"]), ap["AP50"]["n"], ap.get("gt_boxes", "")])
         path = exhibit(f"table_{t:02d}_e1_per_class.csv", f"Table {t}. E1 per-class AP from Ultralytics", stats_path)
         write_csv(path, rows)
 

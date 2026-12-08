@@ -78,7 +78,20 @@ def interval(values: np.ndarray) -> dict:
             "valid_draws": len(valid)}
 
 
-def summarize_experiment(root: Path, groups: dict, draws: int, seed: int) -> dict:
+def view_clusters(ground_truth: dict, group_report: Path | None) -> list[np.ndarray]:
+    """Image positions grouped by camera view, in COCO's sorted image-id order."""
+    view = {}
+    if group_report and group_report.is_file():
+        for group in read_json(group_report)["groups"]:
+            view.update({Path(member).name: group["group_id"] for member in group["members"]})
+    clusters: dict = {}
+    for position, image in enumerate(sorted(ground_truth["images"], key=lambda item: item["id"])):
+        clusters.setdefault(view.get(image["file_name"], f"alone {position}"), []).append(position)
+    return [np.array(positions) for positions in clusters.values()]
+
+
+def summarize_experiment(root: Path, groups: dict, draws: int, seed: int,
+                         group_report: Path | None = None) -> dict:
     reference = None
     rows, cached = {}, {}
     for label, runs in groups.items():
@@ -86,7 +99,8 @@ def summarize_experiment(root: Path, groups: dict, draws: int, seed: int) -> dic
             raise ValueError(f"{label}: provide at least one run and list each run once")
         metrics, point, curves, matches = [], [], [], []
         for run in runs:
-            test = root / run / "test"
+            # A manifest entry is a run folder, or an output folder such as <run>/test_ST.
+            test = root / run if (root / run / "ground_truth.json").is_file() else root / run / "test"
             gt = read_json(test / "ground_truth.json")
             if not gt["images"] or not gt["annotations"]:
                 raise ValueError(f"{test}: test ground truth has no images or annotations")
@@ -112,19 +126,25 @@ def summarize_experiment(root: Path, groups: dict, draws: int, seed: int) -> dic
                 key: summarize([row["per_class"][name][key] for row in metrics if name in row.get("per_class", {})])
                 for key in ("AP50", "AP50_95")
             }
+            per_class[name]["gt_boxes"] = next(row["per_class"][name].get("gt_boxes") for row in metrics
+                                               if name in row.get("per_class", {}))
+        sizes = metrics[0].get("gt_boxes_by_size", {})
         rows[label] = {
-            "runs": runs, "metrics": {**metrics_by_seed,
+            "runs": runs, "gt_boxes_by_size": sizes, "metrics": {**metrics_by_seed,
                                       "AP50": summarize(np.asarray(point)[:, 0]),
                                       "AP50_95": summarize(np.asarray(point)[:, 1])},
             "per_class_ultralytics": per_class,
             "pr50": [float(value) for value in np.mean(curves, axis=0)],
         }
     n_images = len(reference["images"])
+    clusters = view_clusters(reference, group_report)
     rng = np.random.default_rng(seed)
     samples = {label: np.empty((draws, 2)) for label in rows}
     for i in range(draws):
         # Sorting preserves COCO's image order for tied detection confidences.
-        positions = np.sort(rng.integers(n_images, size=n_images))
+        # Images from one camera view are not independent, so whole views are drawn together.
+        picked = rng.integers(len(clusters), size=len(clusters))
+        positions = np.sort(np.concatenate([clusters[j] for j in picked]))
         for label, models in cached.items():
             samples[label][i] = np.mean([model.rescore(positions)[0] for model in models], axis=0)
     metric_names = ("AP50", "AP50_95")
@@ -138,7 +158,7 @@ def summarize_experiment(root: Path, groups: dict, draws: int, seed: int) -> dic
         } for j, key in enumerate(metric_names)}
         for label in rows if label != baseline
     }
-    return {"images": n_images, "groups": rows, "baseline": baseline, "paired_differences": differences}
+    return {"images": n_images, "view_groups": len(clusters), "groups": rows, "baseline": baseline, "paired_differences": differences}
 
 
 def main() -> None:
@@ -147,6 +167,8 @@ def main() -> None:
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--draws", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--groups", type=Path, default=Path("data/splits/camera_group_report.json"),
+                        help="camera-view groups used as the bootstrap resampling unit")
     args = parser.parse_args()
     if args.draws < 2:
         parser.error("--draws must be at least two")
@@ -163,7 +185,8 @@ def main() -> None:
         print(f"Scoring {name}")
         # Suppress pycocotools progress prints without retaining the whole bootstrap log.
         with open(os.devnull, "w") as log, redirect_stdout(log):
-            output["experiments"][name] = summarize_experiment(args.results, groups, args.draws, args.seed)
+            output["experiments"][name] = summarize_experiment(args.results, groups, args.draws, args.seed,
+                                                                      args.groups)
     path = args.results / "stats" / "summary.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n", encoding="utf-8")
