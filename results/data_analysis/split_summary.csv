@@ -1,0 +1,7 @@
+label_set,split,images,images_with_boxes,boxes,mean_boxes_per_image,median_boxes_per_image,p90_boxes_per_image,max_boxes_per_image
+MV,train,1719,1719,20507,11.93,11.0,22.0,58
+MV,val,800,800,9735,12.17,11.0,22.0,46
+MV,test,396,396,4524,11.42,10.0,21.0,43
+ST,train,1719,1719,21853,12.71,11.0,23.0,66
+ST,val,800,800,10413,13.02,12.0,23.1,48
+ST,test,396,396,4839,12.22,10.0,22.0,45

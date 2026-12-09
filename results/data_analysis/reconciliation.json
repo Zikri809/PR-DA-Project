@@ -1,0 +1,10 @@
+{
+  "manifest_images": 3800,
+  "train": 1719,
+  "val": 800,
+  "test": 396,
+  "removed_train_val_overlap": 851,
+  "removed_test_cross_view": 34,
+  "MV_annotations_dropped": {},
+  "ST_annotations_dropped": {}
+}

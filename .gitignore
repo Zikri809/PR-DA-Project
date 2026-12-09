@@ -26,6 +26,8 @@ results/**
 !results/error_analysis/**/*.csv
 !results/error_analysis/**/summary.json
 !results/leak_audit/hits.json
+!results/data_analysis/*.csv
+!results/data_analysis/reconciliation.json
 __pycache__/
 *.pyc
 .venv/
