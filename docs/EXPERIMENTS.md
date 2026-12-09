@@ -95,7 +95,7 @@ python src/train.py --config configs/smoke/qee_full_mv.yaml --seed 0 --epochs 1
 
 ## Report generation
 
-After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2. It scores both configurations against MV and ST test labels in separate output folders. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs. If only the test split changed, it keeps the trained weights and runs the test evaluation again.
+After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2. It scores both configurations against MV and ST test labels in separate output folders. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. Start only one runner at a time. On a retry, it reuses completed runs and resumes an interrupted run from `weights/last.pt` when the logged epochs, recorded inputs, and training environment match. If only the test split changed, it keeps the trained weights and runs the test evaluation again.
 
 ```text
 python src/run_yolo_comparisons.py --preflight

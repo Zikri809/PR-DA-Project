@@ -82,11 +82,17 @@ def evaluation_ready(output: Path) -> bool:
     return has_standard_operating_point(metrics)
 
 
+def completed_epochs(run: Path) -> list[int]:
+    with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
+        return [int(row["epoch"]) for row in csv.DictReader(stream)]
+
+
 def run_one(config: Path, seed: int, dataset_state: dict) -> None:
     settings = yaml.safe_load((ROOT / config).read_text(encoding="utf-8"))
     run = ROOT / "results" / settings["exp"] / f"{config.stem}_seed{seed}"
     record = run / "comparison_inputs.json"
     inputs = {"dataset": dataset_state, "settings": settings, "seed": seed}
+    budget = list(range(1, settings["epochs"] + 1))
     test_changed = False
     if not run.exists():
         run.mkdir(parents=True)
@@ -97,9 +103,10 @@ def run_one(config: Path, seed: int, dataset_state: dict) -> None:
         if recorded is None or training_inputs(recorded) != training_inputs(inputs):
             raise ValueError(f"{run} already exists with missing or different recorded inputs")
         test_changed = recorded != inputs
-    with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
-        epochs = [int(row["epoch"]) for row in csv.DictReader(stream)]
-    if (epochs != list(range(1, settings["epochs"] + 1))
+        epochs = completed_epochs(run)
+        if 0 < len(epochs) < len(budget) and epochs == budget[:len(epochs)]:
+            run_script("train", "--config", str(config), "--seed", str(seed), "--resume")
+    if (completed_epochs(run) != budget
             or not (run / "weights" / "best.pt").is_file()
             or not (run / "source_config.yaml").is_file()):
         raise ValueError(f"{run} did not finish its epoch budget. Its existing files have been preserved.")
