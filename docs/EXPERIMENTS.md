@@ -102,6 +102,8 @@ python src/run_yolo_comparisons.py --preflight
 python src/run_yolo_comparisons.py
 ```
 
+Ultralytics restarts the `time` column in `results.csv` when training resumes. Use the durations from each training segment if reporting total training time.
+
 Use validation to pick the checkpoint for each configuration before benchmarking. Run every model in the same benchmark invocation with one `--model LABEL ARCH CHECKPOINT` entry per model. Match labels to the comparison manifest. The timing includes preprocessing, inference and postprocessing of already decoded images. It uses synchronized wall time and includes a separate warm-up. Checkpoint sizes use decimal MB.
 
 ```text
