@@ -2,7 +2,7 @@
 
 ## Freeze decision
 
-The working subset is **3,000 official-train-pool images and 800 official validation images**, sampled with seed 42. The group will confirm the subset size and epoch budget after comparing one-epoch timings. The existing training configurations specify a provisional **50 epochs** and batch size **4**. Keep these settings provisional until every trainer demonstrates that the common batch fits and their assigned runs fit before the 11 December handoff.
+The frozen subset was sampled from **3,000 official-train-pool images and 800 official validation images** with seed 42. After removing overlapping views, the split contains **1,719 train, 800 validation and 396 test images**. The team approved **50 epochs** and batch size **4** on 9 December before formal YOLO11s training started.
 
 Use the same image manifest and camera-group train, validation and test lists for all experiments. Validation comes from official validation, and test comes from the official training pool. Archive the split lists and leakage audit with the subset manifest. If the group changes the subset before the freeze, regenerate the split once and use that split for every run.
 
@@ -12,7 +12,7 @@ Use the same image manifest and camera-group train, validation and test lists fo
 | --- | --- | --- | --- |
 | E1 | How do the one-stage CNN and transformer compare? | COCO-initialized YOLO11s and RT-DETR-l, fine-tuned on MV | MV; all project classes |
 | E2 | What does target-domain fine-tuning add? | COCO-pretrained YOLO11s and the E1 fine-tuned YOLO11s | MV, five shared classes, run with `src/evaluate_e2.py`. The proposed label map is in that script. Publish it in the report. |
-| E3 | How does annotation consensus affect detection? | E1 YOLO11s trained on MV and YOLO11s trained on ST, paired by seed | Both models scored on MV labels and again on ST labels. Report both, because each label set favours the model trained on it. |
+| E3 | How does annotation consensus affect detection? | E1 YOLO11s trained on MV and YOLO11s trained on ST, paired by seed | Score both models on MV and ST labels. Either reference can favour the model trained on its label convention. |
 | E4 | What accuracy and resource trade-off comes with the smaller YOLO model? | E1 YOLO11s and YOLO11n fine-tuned on MV | MV; all project classes |
 | EA | Which objects and scenes are hardest for the E1 models? | Validation-selected checkpoints from both E1 configurations | MV; report class confusions, false positives and negatives, and performance by object size and scene density |
 
@@ -26,9 +26,9 @@ Report mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP and AP by COCO
 
 ## Smoke test and scheduling
 
-Use a separate smoke dataset and output directory so the timing run cannot replace a formal result. Record the training and validation image counts, batch, image size, workers, seed, GPU and runtime. Share the measured one-epoch time with the group. If a timing comes from a smaller sample, repeat at the intended scale or treat the projection as provisional.
+Write timing runs to a separate output directory. Record the training and validation image counts, batch, image size, workers, seed, GPU and runtime. Share the measured one-epoch time with the group. Use the full training and validation splits for the scheduling estimate.
 
-The RTX 2050 probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official [YOLO11s checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt) at `data/smoke/yolo11s.pt`. Run from the repository root with the pinned requirements installed. Every machine installs the same versions. Follow the two install commands at the top of `requirements.txt` (CUDA 12.6 wheels). The RTX 2050 timings below were measured before this pin, with PyTorch 2.10.0 and Ultralytics 8.4.230, so repeat them on the pinned stack.
+The original RTX 2050 small-sample probe uses `configs/smoke/yolo11s.yaml`. This config keeps mosaic active for the single epoch to match the opening epoch of formal training. Put the official YOLO11s checkpoint at `data/smoke/yolo11s.pt`. Run from the repository root and follow the two install commands at the top of `requirements.txt` for the CUDA 12.6 wheels. The small-sample timings from 8 December used the earlier stack. The full-split timing in the budget section uses the pinned stack. [Official checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt).
 
 ```text
 python src/data/download_uvh26_subset.py --out data/smoke/uvh26 --n-train 128 --n-val 32
@@ -46,11 +46,11 @@ Budget for the slowest machine and each owner's total runs, including validation
 
 | Machine | Configuration | One-epoch time |
 | --- | --- | --- |
-| Qee110 | YOLO11s on RTX 2050 | **23.19 s** including validation, measured on 8 December |
-| Zikri809 | RT-DETR-l on RTX 4050, batch 4 | **186.8 s** including validation, full frozen split, measured on 8 December |
+| Qee110 | YOLO11s on RTX 2050, batch 4 | **191.135 s** including validation, full frozen split, measured on 9 December |
+| Zikri809 | RT-DETR-l on RTX 4050, batch 4 | **174.8 s** including validation, full frozen split with the updated rates |
 | Naszrul-NZL | YOLO11n | Awaiting timing |
 
-The RTX 2050 run used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. The measurement is the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
+The earlier RTX 2050 probe used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. It took 23.19 s, recorded in the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
 
 A second run used the same setup with batch size **16** and completed its epoch in **23.33 s**, including validation. The training log reported 4.03 GB of reserved GPU memory, so confirm memory headroom on the frozen subset. The time is saved in `results/smoke/yolo11s_batch16_seed0/results.csv`.
 
@@ -68,7 +68,7 @@ Zikri809 ran one epoch on 8 December on the RTX 4050 Laptop GPU (6 GB) with the 
 
 The runs at 8 and 16 did not stop with an error. Windows moved the extra data into shared system memory, which is much slower.
 
-All E1 to E4 configs now use batch **4** so the batch stays common. This is a proposal for the group to confirm in issue #13.
+All E1 to E4 configs use the agreed batch size of **4**.
 
 The same epoch on the real frozen split (1,719 train, 800 val, MV labels, COCO weights, 4 workers) gives the same answer. The real images have about 12 boxes each, fewer than the generated ones.
 
@@ -83,15 +83,19 @@ Times are the `time` value in `results/smoke/<config name>_seed0/results.csv`. A
 
 One more epoch with the new rates (`configs/smoke/rtdetr-l_lr1e-4.yaml`) had finite validation losses. Its mAP@0.5:0.95 after that epoch was 0.063, against 0.154 with the old rates. Its epoch time was 174.8 s. One epoch inside the warm-up does not show how either rate ends after 50 epochs, and it does not rule out `nan` in a later epoch. Check `results.csv` of the first formal RT-DETR run, and do not plot a validation loss curve that contains `nan`.
 
-At batch 4, three RT-DETR-l seeds at 50 epochs take about 7.8 hours, excluding held-out evaluation and export.
+Using the 174.8 s epoch with the updated rates, three RT-DETR-l seeds at 50 epochs are estimated at about 7.3 hours, excluding held-out evaluation and export.
 
 ### Budget
 
-Keep 3,000 train-pool and 800 validation images as the proposed subset and 50 epochs as the provisional budget. The frozen split has 1,719 training and 800 validation images (see `SPLITS.md`). Scaling the RTX 2050 batch 4 timing by image count gives about 7 minutes per epoch and 36 hours for Qee110's six runs at 50 epochs. This estimate includes validation and excludes held-out evaluation and export. Confirm it with a full-subset timing on the pinned stack before locking the schedule.
+On the frozen split, Qee110 measured 191.135 s for one YOLO11s epoch including validation on the RTX 2050. The run used MV labels, 640 px, batch 4, four workers, seed 0, the pinned CUDA 12.6 stack and the updated warm-up bias rate. Mosaic was kept active to match the first formal epoch. The estimate for six 50-epoch runs is **15.9 hours**, excluding held-out evaluation and export. The logged epoch completed with validation metrics. The process log ends during a separate checkpoint validation after the timed epoch. [Epoch CSV](../results/smoke/qee_full_mv_seed0_dryrun/results.csv) · [Environment](../results/smoke/qee_full_mv_seed0_dryrun/env.json) · [Issue #13 timing](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7538808926).
+
+```text
+python src/train.py --config configs/smoke/qee_full_mv.yaml --seed 0 --epochs 1
+```
 
 ## Report generation
 
-After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2 and scores both on the MV test labels. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs. If only the test split changed, it keeps the trained weights and runs the test evaluation again.
+After the freeze, use the paired runner for E1 and E3. It checks that the MV and ST conversions contain the same frozen split members and class IDs, then trains each configuration for seeds 0, 1 and 2. It scores both configurations against MV and ST test labels in separate output folders. E3 reuses the E1 MV checkpoints and test predictions. Use `--seed 0` to select one pair or repeat `--seed` for multiple pairs. The runner reuses completed runs with matching recorded inputs and stops on incomplete runs or conflicting inputs. If only the test split changed, it keeps the trained weights and runs the test evaluation again.
 
 ```text
 python src/run_yolo_comparisons.py --preflight
@@ -106,8 +110,8 @@ python src/stats.py --manifest configs/report_runs.json
 python src/make_tables.py
 ```
 
-The manifest lists E1, E2, E3 and E3_ST output directories relative to `results/`. Remove entries that have not run yet and add E4 once its runs finish. For E2, run `src/evaluate_e2.py` on the COCO weights and on each E1 YOLO11s checkpoint. List only completed seeds and report the resulting sample counts. Each listed directory needs `test/ground_truth.json`, `test/predictions.json` and `test/metrics.json`. Re-run test evaluation on older checkpoint folders to produce the ground-truth export.
+The manifest lists E1, E2, E3, E3_ST and E4 output directories relative to `results/`. For an interim report, use a copy of the manifest and list the completed comparisons and seeds. In E3 and E3_ST, use the same completed seeds for both label configurations. For E2, run `src/evaluate_e2.py` on the COCO weights and on each E1 YOLO11s checkpoint. Report the resulting sample counts. Each listed run needs ground truth, predictions and metrics at the fixed confidence and IoU thresholds. Re-run evaluation for older outputs missing those settings.
 
 The report statistics compute overall COCO AP from the exported predictions with up to 100 detections per frame. They use percentile confidence intervals from paired draws with replacement, keeping the evaluated seeds fixed. Each draw takes whole camera-view groups, because images from one view are not independent. The interval covers test-set variability for those checkpoints, not variation from retraining. Precision, recall and F1 come from `src/evaluate.py` at the fixed threshold above. Per-class AP comes from Ultralytics. The size bins use COCO AP.
 
-The numbered exhibits and their input-file paths are recorded in `results/report/exhibits.json`. The report skeleton reserves Tables 1–3 and Figures 1–2. The script defaults start after those, and both starting numbers are configurable.
+Use `results/report/exhibits.json` to select the files, captions and source paths from the current report generation run. The report skeleton reserves Tables 1–3 and Figures 1–2. The script defaults start after those, and both starting numbers are configurable.

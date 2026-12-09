@@ -10,7 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from stats import read_json
+from stats import evaluation_dir, read_json
 
 
 METRICS = ("AP50", "AP50_95", "precision", "recall", "f1", "AP_small", "AP_medium", "AP_large")
@@ -107,23 +107,23 @@ def main() -> None:
         f += 1
 
         # Use the first listed seed for each method and identify it in the figure.
-        matrices = [(label, args.results / group["runs"][0] / "test" / "confusion_matrix.png")
+        matrices = [(label, group["runs"][0], evaluation_dir(args.results, group["runs"][0]) / "confusion_matrix.png")
                     for label, group in e1["groups"].items()]
-        if all(path.is_file() for _, path in matrices):
+        if all(path.is_file() for _, _, path in matrices):
             fig, axes = plt.subplots(1, len(matrices), figsize=(6 * len(matrices), 6), squeeze=False,
                                      layout="constrained")
-            for ax, (label, path) in zip(axes[0], matrices, strict=True):
+            for ax, (label, run, path) in zip(axes[0], matrices, strict=True):
                 ax.imshow(plt.imread(path))
-                ax.set_title(f"{label}\n{path.parents[1].name}", fontsize=10)
+                ax.set_title(f"{label}\n{run}", fontsize=10)
                 ax.axis("off")
             path = exhibit(f"figure_{f:02d}_e1_confusion.png",
                            f"Figure {f}. E1 confusion matrices for the indicated runs",
-                           *(path for _, path in matrices))
+                           *(path for _, _, path in matrices))
             fig.savefig(path, dpi=220)
             plt.close(fig)
             f += 1
         else:
-            print("Skipped E1 confusion figure. Missing:", *(str(path) for _, path in matrices if not path.is_file()))
+            print("Skipped E1 confusion figure. Missing:", *(str(path) for _, _, path in matrices if not path.is_file()))
 
     plot = {}
     for experiment in ("E1", "E3", "E4"):

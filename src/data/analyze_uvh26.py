@@ -149,6 +149,9 @@ def main() -> None:
     figure.parent.mkdir(parents=True, exist_ok=True)
     montage.save(figure)
 
+    audit_note = ""
+    if report["counts"]["test"] != len(splits["test"]):
+        audit_note = " The test count in the camera-group JSON predates the follow-up leakage audit."
     text = [
         "# UVH-26 Dataset and Preparation", "",
         "## Source and labels", "",
@@ -157,11 +160,13 @@ def main() -> None:
         f"The subset manifest records seed {manifest['args']['seed']}, {manifest['splits']['train_pool']['n_images']} images sampled from the official training pool, and {manifest['splits']['val']['n_images']} official validation images. Images are resized to a maximum side of {manifest['args']['max_side']} pixels and encoded as JPEG at quality {manifest['args']['quality']}. Boxes are scaled with the image and converted to normalized YOLO coordinates.",
         "", "## Split and leakage control", "",
         f"Official validation images remain validation; the held-out test images are drawn from the official training pool. The split seed is {report['seed']}. Camera IDs are absent, so images showing the same fixed camera view are linked when ORB keypoint matching gives a RANSAC homography with at least {report['min_ransac_inliers']} inliers (candidates: {report['top_k_correlation_neighbours']} nearest thumbnail-correlation neighbours plus dHash matches). Linked images form groups that move between splits together; {report['removed_train_pool_same_view_as_official_val']} train-pool images that share a view with official validation are removed. Details and every verified pair are in [data/splits/camera_group_report.json](../data/splits/camera_group_report.json) and [SPLITS.md](SPLITS.md). These are visual view groups, not camera IDs, so views the candidate search misses (for example night frames of a daytime view) can still leak.",
+        "",
+        f"The current lists contain {len(splits['train']):,} train, {len(splits['val']):,} validation and {len(splits['test']):,} test images.{audit_note}",
         "", "## Measured subset summary", "",
         "Counts are in [results/data_analysis/split_summary.csv](../results/data_analysis/split_summary.csv) and [results/data_analysis/class_distribution.csv](../results/data_analysis/class_distribution.csv). Box sizes use COCO area thresholds: small < 32² pixels, medium 32²–96², and large ≥ 96² on the resized images; see [box_sizes.csv](../results/data_analysis/box_sizes.csv).",
         "", "![Sample images with MV ground-truth boxes](images/data/uvh26_sample_boxes.png)", "",
         "## Limitations", "",
-        "The study uses one city and daytime surveillance footage. Labels are crowdsourced with consensus processing. Camera identifiers are absent, and visual view grouping is an approximate leakage control; the split does not prove camera-disjoint generalization.",
+        "The subset uses surveillance footage from one city. The lighting conditions have not been systematically labeled. Labels are crowdsourced with consensus processing. Camera identifiers are absent, and visual view grouping is an approximate leakage control.",
         "", "## References", "",
         "[1] A. Sharma et al., “The Urban Vision Hackathon Dataset and Models: Towards Image Annotations and Accurate Vision Models for Indian Traffic,” arXiv:2511.02563, 2025.",
     ]

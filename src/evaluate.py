@@ -25,10 +25,10 @@ from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 from ultralytics.data.utils import check_det_dataset, img2label_paths
 
+from scoring_protocol import CONF, IOU
 from train import ROOT, load_model, set_seed
 
 IMG_EXT = {".jpg", ".jpeg", ".png"}
-CONF, IOU = 0.25, 0.5  # one operating point for precision, recall and F1
 AREAS = {"small": (0, 32 ** 2), "medium": (32 ** 2, 96 ** 2), "large": (96 ** 2, 1e10)}
 
 

@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from scoring_protocol import has_standard_operating_point
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("data/uvh26")
@@ -70,6 +72,16 @@ def training_inputs(inputs: dict) -> dict:
     return {**inputs, "dataset": dataset}
 
 
+def evaluation_ready(output: Path) -> bool:
+    if not all((output / name).is_file() for name in TEST_OUTPUTS):
+        return False
+    try:
+        metrics = json.loads((output / "metrics.json").read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return has_standard_operating_point(metrics)
+
+
 def run_one(config: Path, seed: int, dataset_state: dict) -> None:
     settings = yaml.safe_load((ROOT / config).read_text(encoding="utf-8"))
     run = ROOT / "results" / settings["exp"] / f"{config.stem}_seed{seed}"
@@ -87,11 +99,13 @@ def run_one(config: Path, seed: int, dataset_state: dict) -> None:
         test_changed = recorded != inputs
     with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
         epochs = [int(row["epoch"]) for row in csv.DictReader(stream)]
-    if epochs != list(range(1, settings["epochs"] + 1)) or not (run / "weights" / "best.pt").is_file():
+    if (epochs != list(range(1, settings["epochs"] + 1))
+            or not (run / "weights" / "best.pt").is_file()
+            or not (run / "source_config.yaml").is_file()):
         raise ValueError(f"{run} did not finish its epoch budget. Its existing files have been preserved.")
     # Both models are scored on both label sets, so neither is judged only by the other's labels.
     for labels, folder in (("MV", "test"), ("ST", "test_ST")):
-        if test_changed or not all((run / folder / name).is_file() for name in TEST_OUTPUTS):
+        if test_changed or not evaluation_ready(run / folder):
             run_script("evaluate", "--run", str(run), "--data", str(DATA / f"yolo_{labels}" / "data.yaml"),
                        "--name", folder)
     if test_changed:

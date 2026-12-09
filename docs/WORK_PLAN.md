@@ -31,7 +31,7 @@ Checked facts (from the dataset card and the Hugging Face API on 6 Dec 2026):
 - **Disk:** the full set is roughly 90 GB of PNGs (estimate from sampled files), so **we never download all of it**. `src/data/download_uvh26_subset.py` fetches one PNG at a time, saves a 1280x720 JPEG (about 265 KB, measured on a 30-image test) and deletes the PNG. Disk use at a time stays at one image.
   - Default subset: 3,000 train-pool + 800 val images, which is **about 1 GB on disk** (estimate from the test). Download traffic is about 13 GB, since each PNG still has to be fetched once.
   - Command: `python src/data/download_uvh26_subset.py --n-train 3000 --n-val 800` (seed 42; the chosen files are recorded in `data/uvh26/subset_manifest.json`).
-- **Known limitations for the report:** daytime only (no night frames); one city; labels are crowd-sourced; **no camera ID is given**, so the same camera view can appear in both train and test unless we control for it (section 4).
+- **Known limitations for the report:** lighting conditions are not systematically labeled, footage comes from one city, and labels are crowdsourced. Camera IDs are unavailable, so the same view can appear across splits (section 4).
 
 ## 3. Experiments (agree before training; write down in `docs/EXPERIMENTS.md`)
 
@@ -87,7 +87,7 @@ If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence in
 - [ ] **8–10 Dec:** Data analysis (class distribution, boxes per image, box sizes, sample images with boxes drawn); write `docs/DATASET.md`.
 - [ ] **12–13 Dec:** EA error analysis from the exported predictions: false-positive/false-negative galleries, the most common class confusions (e.g. Hatchback/Sedan/SUV, Van/Tempo-traveller/Mini-bus), small vs large objects, crowded vs sparse scenes.
 - [ ] **Literature:** 3–4 papers on traffic datasets and mixed-traffic detection, used to explain why UVH-26 is a good choice.
-- [ ] **Report:** Dataset subsection; Discussion of error patterns and limitations (daytime only, one city, crowd-sourced labels, subset size). Build and check the IEEE reference list.
+- [ ] **Report:** Dataset subsection and discussion of error patterns and limitations (lighting, one city, crowdsourced labels, subset size). Build and check the IEEE reference list.
 
 ### Qee110
 - [ ] **6–7 Dec:** Write `docs/EXPERIMENTS.md` from section 3; one-epoch smoke test on your GPU and collect the other two machines' timings, then agree the epoch budget and subset size with the group.
