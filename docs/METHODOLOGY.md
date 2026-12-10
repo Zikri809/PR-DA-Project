@@ -90,7 +90,7 @@ Table M3. Training machines (source: `env.json` in each run folder).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 RT-DETR-l, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
 | E1 YOLO11s and E3 YOLO11s ST (provisional, see Open items) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
-| E2 and E4 | Not run yet | | | | | | |
+| E2 and E4 | No results in the repository yet | | | | | | |
 
 ## 6. Experiments
 
@@ -129,7 +129,7 @@ A predicted box matches a ground-truth box of the same class when their intersec
 
 IoU = area(B_p ∩ B_g) / area(B_p ∪ B_g)  (1)
 
-where B_p is the predicted box and B_g is the ground-truth box. Each ground-truth box can match one predicted box at most, and boxes with a higher confidence are matched first. A matched prediction is a true positive (TP). A prediction with no match is a false positive (FP). A ground-truth box with no match is a false negative (FN). Then:
+where B_p is the predicted box and B_g is the ground-truth box. Each ground-truth box can match one predicted box at most. pycocotools, which gives every metric of the report except AP per class, matches the predictions in order of confidence, highest first. A matched prediction is a true positive (TP). A prediction with no match is a false positive (FP). A ground-truth box with no match is a false negative (FN). Then:
 
 P = TP / (TP + FP)  (2)
 
@@ -151,16 +151,16 @@ where C is the set of classes and T is the set of IoU thresholds. For mAP@0.5:0.
 
 The report uses these measures:
 
-- **mAP@0.5:0.95 and mAP@0.5** over all classes, from the Ultralytics validator on the test split. mAP@0.5:0.95 is the main metric, because it rewards accurate box positions.
+- **mAP@0.5:0.95 and mAP@0.5** over all classes. `src/stats.py` computes them with pycocotools from the saved test predictions, with at most 100 detections per image. The same code gives the confidence intervals of section 8, so each value and its interval agree. mAP@0.5:0.95 is the main metric, because it rewards accurate box positions. `metrics.json` also stores the mAP of the Ultralytics validator (keys `mAP50` and `mAP50_95`). Those values use a different matching and AP integration, so they can differ a little from the report values. They are for checking only.
 - **Precision, recall and F1** at one operating point: confidence 0.25 and IoU 0.5. They count every box of every class together (micro average), using COCO matching (pycocotools). The same threshold is the default of the Gradio app. `metrics.json` also stores Ultralytics' class-averaged precision, recall and F1 at the confidence with the best F1 (keys `ultralytics_*`). The report does not use those keys, because their threshold changes from model to model.
-- **AP per class**, with the number of test boxes of each class next to it, because some classes have very few test boxes.
+- **AP per class**, from the Ultralytics validator, with the number of test boxes of each class next to it, because some classes have very few test boxes.
 - **AP by object size**, from pycocotools with the COCO limits: small below 32² px, medium from 32² to 96² px, large from 96² px. The box area is width × height in pixels on the 1280x720 images, not on the 640 px model input.
 
 ## 8. Statistical analysis and speed
 
 **Seeds.** For each configuration the report gives the mean and the sample standard deviation over the seeds that finished, and states the number of seeds.
 
-**Confidence intervals.** `src/stats.py` computes COCO AP again from the saved predictions (pycocotools, at most 100 detections per image). It draws 1,000 bootstrap samples of the test set with seed 42. Each draw takes whole camera-view groups with replacement, because the images of one view are not independent. The draws are paired: every model is scored on the same draw, so the interval of a difference between two models comes from the same images. The 95% interval runs from the 2.5th to the 97.5th percentile. It covers the variation from the test images for the trained checkpoints, not the variation from training again. The seed standard deviation shows that second source.
+**Confidence intervals.** `src/stats.py` gives intervals for mAP@0.5 and mAP@0.5:0.95, computed as in section 7. It draws 1,000 bootstrap samples of the test set with seed 42. Each draw takes whole camera-view groups with replacement, because the images of one view are not independent. The draws are paired: every model is scored on the same draw, so the interval of a difference between two models comes from the same images. The 95% interval runs from the 2.5th to the 97.5th percentile. It covers the variation from the test images for the trained checkpoints, not the variation from training again. The seed standard deviation shows that second source.
 
 **Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Qee110's RTX 2050). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image.
 
@@ -188,7 +188,8 @@ These must be done before the text goes into the Google Doc:
 2. **E2 and E4.** Add their machine to Table M3 when Naszrul-NZL's runs finish.
 3. **Speed.** Section 8 describes `src/benchmark.py`. The benchmark has not run yet. Confirm the reference machine when it runs.
 4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Add an IEEE reference for COCO after someone in the group has opened the paper.
-5. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
+5. **Which mAP to quote.** The E1 RT-DETR-l values posted on issue #3 (mAP@0.5:0.95 0.518 ± 0.010) are the Ultralytics validator values from `metrics.json`. The report tables use the pycocotools values from `src/stats.py` (section 7), which can differ a little. Quote the `src/stats.py` values in the report.
+6. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
 
 ## References used here
 
