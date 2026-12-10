@@ -328,7 +328,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         "1920x1080 from about 2,800 Bengaluru Safe City CCTV cameras, captured 06:00–18:00 IST in "
         "February 2025, with 14 vehicle classes. It has an official train and val split and no test split.",
         "- **Two label sets for the same images:** MV (majority vote of the annotators' boxes) and ST "
-        "(STAPLE consensus). Both are used: MV for training and E1, E2, E4; ST for E3.", "",
+        "(STAPLE consensus). Both are used: MV for training and for E1, E2 and E4, and ST for E3.", "",
         "## Subset used in this project", "",
         f"`python src/data/download_uvh26_subset.py --n-train {manifest['splits']['train_pool']['n_images']} "
         f"--n-val {manifest['splits']['val']['n_images']}`",
@@ -356,7 +356,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         "these rare classes rests on few test boxes, so the report states the test box count next to every "
         "per-class result. The class shares of val and test stay within "
         f"{share_gap:.1f} percentage points of train (largest gap: {gap_class} in {gap_split}). "
-        f"ST has {st_more:.1%} more train boxes than MV; the table shows where the two label sets differ.", "",
+        f"ST has {st_more:.1%} more train boxes than MV. The table shows where the two label sets differ.", "",
         "## Split and leakage control", "",
         "UVH-26 gives no camera IDs, and a fixed camera produces many frames of the same view. If one view is in "
         "both train and test, test scores are too high. The split therefore groups images by camera view and keeps "
@@ -375,7 +375,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         f"with at least {report['min_ransac_inliers']} inliers. Candidates were the "
         f"{report['top_k_correlation_neighbours']} nearest thumbnail neighbours plus dHash matches "
         f"({report['candidate_pairs']:,} pairs, {report['verified_same_view_pairs']:,} verified). Split seed "
-        f"{report['seed']}; {report['verified_pairs_across_splits']} verified pairs cross partitions.",
+        f"{report['seed']}. Verified pairs that cross partitions: {report['verified_pairs_across_splits']}.",
         f"- **Official train and val share cameras:** {recon['removed_train_val_overlap']} of the "
         f"{manifest['splits']['train_pool']['n_images']:,} train-pool images show a view that is also in official "
         "val. They were removed so that val stays the official val.",
@@ -384,7 +384,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         text.append(
             f"- **All-pairs audit of the test set:** every one of the {audit['test_images']} test images was compared "
             f"with all {audit['compared_with']:,} train and val images ({audit['pairs']:,} pairs). "
-            f"{audit['flagged_test_images']} were flagged; a check by eye kept the true matches, and "
+            f"{audit['flagged_test_images']} were flagged. A check by eye kept the true matches, and "
             f"{recon['removed_test_cross_view']} test images were removed. Verdicts: "
             "`data/splits/test_leak_review.csv`.")
     text += [
@@ -432,7 +432,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         "they are most likely early-morning or evening frames.", "",
         "## Limitations", "",
         "- **One city, one month, daytime hours.** All frames come from Bengaluru in February 2025, captured "
-        f"06:00\u201318:00. Results say nothing about other cities, seasons or night traffic; the {n_grey} "
+        f"06:00\u201318:00. Results say nothing about other cities, seasons or night traffic. The {n_grey} "
         "greyscale low-light frames are the only dark scenes.",
         "- **Crowd-sourced labels.** The boxes come from many annotators combined by majority vote (MV) or "
         f"STAPLE (ST). ST has {st_more:.1%} more train boxes than MV, and the gap is largest for "
@@ -440,7 +440,7 @@ def write_dataset_md(manifest, report, audit, recon, stats, summary_rows, qualit
         "these classes are the least certain.",
         f"- **Class imbalance.** {biggest} dominates and {len(rare)} classes have fewer than 100 train boxes.",
         "- **Approximate leakage control.** View groups are found from image content, not camera IDs. A view "
-        "that ORB cannot match can still appear in two partitions; train and val were not compared pair by pair. "
+        "that ORB cannot match can still appear in two partitions. Train and val were not compared pair by pair. "
         "See the limitations in [SPLITS.md](SPLITS.md).",
         f"- **Subset size.** We use {recon['manifest_images']:,} of 26,646 frames, resized to 1280x720, and drop "
         f"{recon['removed_train_val_overlap'] + recon['removed_test_cross_view']} of them for leakage control. "
