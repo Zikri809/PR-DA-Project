@@ -23,7 +23,7 @@ pip install torch==2.14.0 torchvision==0.29.0 --index-url https://download.pytor
 pip install -r requirements.txt
 ```
 
-On macOS, leave out `--index-url ...`, because that index has no macOS wheels. The CUDA 12.6 wheels also run on a Windows or Linux machine without an NVIDIA GPU; the app then uses the CPU, which is slower. For annotated videos to play inside the browser, install [FFmpeg](https://ffmpeg.org/download.html) and make sure `ffmpeg` is on your PATH. Without it the app still works, and the annotated video can be downloaded.
+On macOS, leave out `--index-url ...`, because that index has no macOS wheels. The CUDA 12.6 wheels also run on a Windows or Linux machine without an NVIDIA GPU. The app then uses the CPU, which is slower. For annotated videos to play inside the browser, install [FFmpeg](https://ffmpeg.org/download.html) and make sure `ffmpeg` is on your PATH. Without it the app still works, and the annotated video can be downloaded.
 
 ### 2. Get the weights
 
@@ -50,11 +50,12 @@ python app.py
 
 Open http://127.0.0.1:7860 in a browser. Upload an image (`.jpg`, `.png`, `.bmp`, `.webp`, `.tif`) or a video (`.mp4`, `.avi`, `.mov`, `.mkv`, `.webm`), choose a model, set the confidence threshold and press **Detect**. Use `--port` to change the port and `--share` to get a temporary public link.
 
-The app gives a clear message, instead of crashing, for an unsupported file type, an empty or corrupt file, missing or unreadable weights, a video longer than 30 s or larger than 100 MB, and an input with no detections. The inference time shown covers `model.predict` (preprocessing, inference and NMS) on that machine. The speed numbers in the report come from `src/benchmark.py` on the reference machine, not from the app.
+The app gives a clear message, instead of crashing, for an unsupported file type, an empty or corrupt file, missing or unreadable weights, a video longer than 30 s or larger than 100 MB, and an input with no detections. The inference time shown covers `model.predict` (preprocessing, inference and postprocessing, which includes NMS for YOLO) on that machine. The speed numbers in the report come from `src/benchmark.py` on the reference machine, not from the app.
 
 ### Checked on
 
 | Machine | Result | Date |
 | --- | --- | --- |
-| Linux, CPU only, Python 3.13, torch 2.15.0 (from PyPI), ultralytics 8.4.163, gradio 6.31.0, COCO weights | App launched; image, video and every error case above checked | 9 Dec 2026 |
+| Linux, CPU only, Python 3.13, torch 2.15.0 (from PyPI), ultralytics 8.4.163, gradio 6.31.0, COCO weights | App launched. Image, video and every error case above checked | 9 Dec 2026 |
+| Windows 11, RTX 4050 Laptop GPU, Python 3.13, pinned torch 2.14.0, ultralytics 8.4.163, gradio 6.31.0, fine-tuned RT-DETR-l (E1 seed 0) weights | Image and a 20-frame video from the test split ran on the GPU. A `.txt` file, a corrupt `.jpg`, an empty `.png` and missing weights gave their messages. A blank image gave no detections | 11 Dec 2026 |
 | A second member's machine, following these steps | Not checked yet (issue #22) | |

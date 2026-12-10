@@ -102,7 +102,7 @@ def detect_image(path: Path, model, conf: float):
     # OpenCV, not PIL: Ultralytics patches PIL's open to install an extra package when a file fails to decode.
     bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if bgr is None:
-        raise gr.Error("The image could not be read; the file may be corrupt.")
+        raise gr.Error("The image could not be read. The file may be corrupt.")
 
     start = time.perf_counter()
     result = model.predict(bgr, imgsz=IMGSZ, conf=conf, device=device(), verbose=False)[0]
@@ -114,17 +114,17 @@ def detect_image(path: Path, model, conf: float):
 def detect_video(path: Path, model, conf: float):
     size_mb = path.stat().st_size / 1e6
     if size_mb > MAX_VIDEO_MB:
-        raise gr.Error(f"The video is {size_mb:.0f} MB. The limit is {MAX_VIDEO_MB} MB; "
-                       "upload a shorter clip.")
+        raise gr.Error(f"The video is {size_mb:.0f} MB. The limit is {MAX_VIDEO_MB} MB. "
+                       "Upload a shorter clip.")
     capture = cv2.VideoCapture(str(path))
     if not capture.isOpened():
-        raise gr.Error("The video could not be opened; the file may be corrupt or use an unsupported codec.")
+        raise gr.Error("The video could not be opened. The file may be corrupt or use an unsupported codec.")
     fps = capture.get(cv2.CAP_PROP_FPS) or 25.0
     frames = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
     if frames > 0 and frames / fps > MAX_VIDEO_SECONDS:
         capture.release()
-        raise gr.Error(f"The video is {frames / fps:.0f} s long. The limit is {MAX_VIDEO_SECONDS} s; "
-                       "upload a shorter clip.")
+        raise gr.Error(f"The video is {frames / fps:.0f} s long. The limit is {MAX_VIDEO_SECONDS} s. "
+                       "Upload a shorter clip.")
 
     out_path = Path(tempfile.mkdtemp()) / f"{path.stem}_detections.mp4"
     writer = None
@@ -152,7 +152,7 @@ def detect_video(path: Path, model, conf: float):
         if writer is not None:
             writer.release()
     if index == 0:
-        raise gr.Error("No frames could be read from the video; the file may be corrupt.")
+        raise gr.Error("No frames could be read from the video. The file may be corrupt.")
     return str(out_path), rows, seconds, index
 
 
@@ -176,8 +176,8 @@ def run(file, label: str, conf: float):
     timing = (f"{per_frame_ms:.1f} ms per frame" if kind == "image" else
               f"{frames} frames, {per_frame_ms:.1f} ms per frame on average ({frames / seconds:.1f} FPS)")
     status = [f"**{label}** on {device().upper()} at confidence {conf:.2f}: {len(rows)} detections. "
-              f"Inference time: {timing}. This times model.predict only (preprocess, inference, NMS); "
-              "the report's speed numbers come from src/benchmark.py on the reference machine."]
+              f"Inference time: {timing}. This times model.predict only (preprocessing, inference and postprocessing). "
+              "The report's speed numbers come from src/benchmark.py on the reference machine."]
     if not rows:
         status.append("No vehicles were detected. Try a lower confidence threshold.")
         gr.Warning("No vehicles detected at this confidence threshold.")
@@ -210,7 +210,7 @@ def build() -> gr.Blocks:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--weights", action="append", default=[], metavar="LABEL=PATH",
-                    help="checkpoint for a model; repeat for more models (default: weights/yolo11s.pt, "
+                    help="checkpoint for a model, repeat for more models (default: weights/yolo11s.pt, "
                          "weights/rtdetr-l.pt)")
     ap.add_argument("--port", type=int, default=7860)
     ap.add_argument("--share", action="store_true", help="also create a public Gradio link")
