@@ -1,0 +1,200 @@
+# Methodology draft
+
+Prepared for issue #5. This is the source text for the Methodology section of the Google Doc. Every number comes from a file in this repository, and the file is named next to it. The section "Open items" at the end lists what is still missing before the text goes into the Google Doc.
+
+Table and figure numbers here (Figure M1, Table M1, and so on) are local to this file. Renumber them when the text goes into the report, because `src/make_tables.py` numbers the result exhibits after the report's own tables and figures (see [EXPERIMENTS.md](EXPERIMENTS.md), "Report generation").
+
+## 1. Overview
+
+Figure M1 shows the method. We take a fixed subset of UVH-26, split it by camera view so that no camera view is in more than one partition, fine-tune COCO-pretrained detectors with three seeds, and score every model on one held-out test set. Then we compute statistics across seeds and camera views, measure speed on one reference machine, analyse the errors and serve the models in a Gradio application. Each box in the figure names the script that does the step.
+
+![Figure M1. Method pipeline, from the dataset subset to the report and the application.](images/report/pipeline.png)
+
+Figure M1. Method pipeline. Built by `python src/make_pipeline_figure.py`.
+
+## 2. Dataset and preprocessing
+
+The dataset is UVH-26 [D1], released by the Indian Institute of Science under the CC BY 4.0 license. It contains 26,646 frames at 1920x1080 from about 2,800 Safe City CCTV cameras in Bengaluru, with 14 vehicle classes. Each image has two label sets: MV (majority vote of the annotators' boxes) and ST (STAPLE consensus). The full description, with class counts, box sizes and frame quality, is in [DATASET.md](DATASET.md).
+
+We use a subset of 3,000 images from the official train split (the train pool) and 800 images from the official val split, drawn with seed 42 by `src/data/download_uvh26_subset.py`. Each image is resized so that its longest side is 1280 px (1280x720), and its boxes are scaled by the same factor. The images are stored as JPEG at quality 90. `src/data/coco_to_yolo.py` converts the MV and ST COCO labels to YOLO label files. It drops crowd boxes and boxes with no width or height. The subset has none of these.
+
+During training and test the detectors take 640 px input. The Ultralytics data loader resizes each image to that size and keeps its aspect ratio.
+
+## 3. Leakage control and data split
+
+UVH-26 gives no camera IDs, and one fixed camera produces many frames of the same view. If one view is in both the training and the test data, the test scores are too high. We therefore group images by camera view and keep each group in one partition (`src/data/make_camera_splits.py`).
+
+- Two images show the same view when ORB keypoint matching gives a RANSAC homography with at least 10 inliers. The candidate pairs are the 40 nearest thumbnail neighbours of each image plus dHash matches.
+- Val stays the official val split. 851 train-pool images show a view that is also in official val, so they are removed.
+- Test comes from the train pool. After the split, every test image was compared with every train and val image (`src/data/audit_test_leakage.py`, 1,083,170 pairs). A check by eye confirmed the true matches, and 34 test images were removed. The verdicts are in `data/splits/test_leak_review.csv`.
+
+Table M1 gives the result. The split lists are committed in `data/splits/` and are frozen for all experiments. [SPLITS.md](SPLITS.md) has the method in full.
+
+Table M1. Partitions of the 3,800-image subset (source: `results/data_analysis/reconciliation.json`, `results/data_analysis/split_summary.csv`).
+
+| Partition | Source | Images | MV boxes | ST boxes |
+| --- | --- | --- | --- | --- |
+| Train | Official train pool | 1,719 | 20,507 | 21,853 |
+| Val | Official val | 800 | 9,735 | 10,413 |
+| Test | Official train pool | 396 | 4,524 | 4,839 |
+| Removed, same view as official val | Official train pool | 851 | | |
+| Removed, same camera as train or val (test audit) | Official train pool | 34 | | |
+
+## 4. Detection models
+
+We compare two families of real-time detectors. Both come from Ultralytics 8.4.163 with COCO-pretrained weights, so data loading, augmentation and metrics are the same for all models.
+
+- **YOLO11s** is a one-stage CNN detector [T7]. It predicts boxes on several feature scales and removes duplicate boxes with non-maximum suppression (NMS).
+- **RT-DETR-l** is a real-time transformer detector [T2]. It uses an HGNetv2 backbone, a hybrid encoder and query selection, and it predicts a set of boxes without NMS. The first preprint reports 32 million parameters for this model [T5]. The reasons for this choice are in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
+- **YOLO11n** is the smaller YOLO11 model [T7]. E4 uses it to measure the trade-off between accuracy and speed.
+- **YOLO11s with COCO weights only** is the E2 baseline. It is not fine-tuned.
+
+The parameter counts and checkpoint sizes of our fine-tuned models come from `src/benchmark.py` (section 8), not from the papers.
+
+## 5. Training
+
+`src/train.py` fine-tunes each model from its COCO weights. It reads one config file per configuration (`configs/E1/`, `configs/E3/`, `configs/E4/`) and saves `config.yaml`, `env.json` and all Ultralytics outputs in `results/<experiment>/<config>_seed<k>/`. Table M2 lists the settings. They come from the `args.yaml` file that Ultralytics writes for each run. The YOLO11s and RT-DETR-l runs of E1 differ only in the model and the learning rate.
+
+Table M2. Training settings (source: `results/E1/rtdetr-l_seed0/args.yaml` and the YOLO11s `args.yaml`).
+
+| Setting | Value |
+| --- | --- |
+| Input size | 640 px |
+| Epochs | 50 |
+| Batch size | 4 |
+| Optimizer | AdamW, momentum (beta1) 0.937, weight decay 0.0005 |
+| Initial learning rate | 0.001 for YOLO11s and YOLO11n, 0.0001 for RT-DETR-l |
+| Learning-rate schedule | Linear decay to 0.01 of the initial rate |
+| Warm-up | 3 epochs, warm-up bias learning rate 0.0 |
+| Augmentation | Mosaic 1.0 (off for the last 10 epochs), horizontal flip 0.5, translate 0.1, scale 0.5, HSV 0.015 / 0.7 / 0.4, no mixup, no rotation |
+| Mixed precision | On (AMP) |
+| Early stopping | Patience 100, so it does not stop a 50-epoch run |
+| Seeds | 0, 1 and 2 |
+| Data loader workers | 4 |
+
+Three settings need a reason:
+
+- **Batch size 4.** RT-DETR-l needs more than the 6 GB of GPU memory on the training laptop at batch 8 (6.39 GB reserved in the smoke test, see [EXPERIMENTS.md](EXPERIMENTS.md)). All models use batch 4, so the comparison is fair.
+- **Learning rate.** RT-DETR-l uses 0.0001, the rate its authors use [T2]. The YOLO models use 0.001. This is the only setting that differs between the E1 models.
+- **Warm-up bias learning rate 0.0.** Ultralytics sets it to 0 only when the optimizer is `auto`. With a named optimizer it keeps 0.1, which is too high for AdamW.
+
+**Checkpoint selection.** Ultralytics validates on the val split after each epoch and keeps the checkpoint with the highest val mAP@0.5:0.95 as `best.pt`. Its fitness weights are 0 for precision, recall and mAP@0.5, and 1 for mAP@0.5:0.95. The test split is not used until this choice is made.
+
+**Determinism.** `src/train.py` seeds Python, NumPy and PyTorch and passes `deterministic=True` to Ultralytics. Ultralytics only warns when an operation is not deterministic, and the `grid_sample` operation in RT-DETR is one of them. Runs with the same seed can therefore differ a little. The three seeds show this variation.
+
+Table M3 gives the machines. Both have the same pinned stack from `requirements.txt`.
+
+Table M3. Training machines (source: `env.json` in each run folder).
+
+| Runs | GPU | Driver | CUDA | PyTorch | Ultralytics | Python | OS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| E1 RT-DETR-l, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
+| E1 YOLO11s and E3 YOLO11s ST (provisional, see Open items) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
+| E2 and E4 | Not run yet | | | | | | |
+
+## 6. Experiments
+
+Table M4 lists the experiments. All of them use the frozen split of section 3 and the settings of Table M2.
+
+Table M4. Experiments (source: [EXPERIMENTS.md](EXPERIMENTS.md), `configs/report_runs.json`).
+
+| ID | Question | Models | Test labels |
+| --- | --- | --- | --- |
+| E1 | How do a one-stage CNN detector and a transformer detector compare? | YOLO11s and RT-DETR-l, fine-tuned on MV, seeds 0 to 2 | MV, all 14 classes |
+| E2 | What does fine-tuning on UVH-26 add? | YOLO11s with COCO weights only, and the E1 YOLO11s models | MV, mapped to 5 shared classes (Table M5) |
+| E3 | Does the label consensus method change the results? | YOLO11s fine-tuned on MV (from E1) and on ST, paired by seed | MV and ST, each model scored on both |
+| E4 | How much accuracy does the smaller model give up? | YOLO11n and the E1 YOLO11s, fine-tuned on MV | MV, all 14 classes |
+| EA | Which classes, object sizes and scenes cause the most errors? | The E1 models | MV |
+
+In E3 each model is scored on both label sets, because each label set can favour the model that was trained on it.
+
+E2 needs a class map, because COCO has no UVH-26 classes. Table M5 gives the map from `src/evaluate_e2.py`. The ground truth and the predictions of every model are mapped to the five shared classes. NMS runs again after the mapping (IoU 0.7), so that one vehicle predicted as two classes that merge (for example Sedan and SUV) counts once. Four UVH-26 classes have no clear COCO class. Their ground-truth boxes become ignore regions, so a detection on such a vehicle is neither a true positive nor a false positive.
+
+Table M5. Class map for E2 (source: `src/evaluate_e2.py`).
+
+| Shared class | COCO class | UVH-26 classes |
+| --- | --- | --- |
+| car | car | Hatchback, Sedan, SUV, MUV |
+| bus | bus | Bus, Mini-bus |
+| truck | truck | Truck, LCV |
+| motorcycle | motorcycle | Two-wheeler |
+| bicycle | bicycle | Bicycle |
+| Left out | | Three-wheeler, Tempo-traveller, Van, Others |
+
+## 7. Evaluation metrics
+
+`src/evaluate.py` loads `best.pt` and scores it on the 396 test images in full precision. It saves the predictions, the ground truth, the metrics and the Ultralytics plots (precision-recall curves and confusion matrices) in the run folder.
+
+A predicted box matches a ground-truth box of the same class when their intersection over union (IoU) is high enough:
+
+IoU = area(B_p ∩ B_g) / area(B_p ∪ B_g)  (1)
+
+where B_p is the predicted box and B_g is the ground-truth box. Each ground-truth box can match one predicted box at most, and boxes with a higher confidence are matched first. A matched prediction is a true positive (TP). A prediction with no match is a false positive (FP). A ground-truth box with no match is a false negative (FN). Then:
+
+P = TP / (TP + FP)  (2)
+
+R = TP / (TP + FN)  (3)
+
+F1 = 2 × P × R / (P + R)  (4)
+
+where P is precision, R is recall and F1 is their harmonic mean.
+
+Average precision (AP) summarises the whole precision-recall curve of one class:
+
+AP_c,t = ∫₀¹ p_c,t(r) dr  (5)
+
+where p_c,t(r) is the precision of class c at recall r and IoU threshold t, made monotone (each point takes the highest precision at the same or a higher recall). The integral is computed at 101 recall points, as in COCO. The mean average precision is
+
+mAP = (1 / (|C| × |T|)) × Σ_c∈C Σ_t∈T AP_c,t  (6)
+
+where C is the set of classes and T is the set of IoU thresholds. For mAP@0.5:0.95, T = {0.50, 0.55, ..., 0.95}. For mAP@0.5, T = {0.5}.
+
+The report uses these measures:
+
+- **mAP@0.5:0.95 and mAP@0.5** over all classes, from the Ultralytics validator on the test split. mAP@0.5:0.95 is the main metric, because it rewards accurate box positions.
+- **Precision, recall and F1** at one operating point: confidence 0.25 and IoU 0.5. They count every box of every class together (micro average), using COCO matching (pycocotools). The same threshold is the default of the Gradio app. `metrics.json` also stores Ultralytics' class-averaged precision, recall and F1 at the confidence with the best F1 (keys `ultralytics_*`). The report does not use those keys, because their threshold changes from model to model.
+- **AP per class**, with the number of test boxes of each class next to it, because some classes have very few test boxes.
+- **AP by object size**, from pycocotools with the COCO limits: small below 32² px, medium from 32² to 96² px, large from 96² px. The box area is width × height in pixels on the 1280x720 images, not on the 640 px model input.
+
+## 8. Statistical analysis and speed
+
+**Seeds.** For each configuration the report gives the mean and the sample standard deviation over the seeds that finished, and states the number of seeds.
+
+**Confidence intervals.** `src/stats.py` computes COCO AP again from the saved predictions (pycocotools, at most 100 detections per image). It draws 1,000 bootstrap samples of the test set with seed 42. Each draw takes whole camera-view groups with replacement, because the images of one view are not independent. The draws are paired: every model is scored on the same draw, so the interval of a difference between two models comes from the same images. The 95% interval runs from the 2.5th to the 97.5th percentile. It covers the variation from the test images for the trained checkpoints, not the variation from training again. The seed standard deviation shows that second source.
+
+**Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Qee110's RTX 2050). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image.
+
+## 9. Error analysis
+
+`src/analysis/error_analysis.py` applies one confidence and IoU threshold to the saved test predictions of the E1 models. It gives results per class, per object size and per scene density, a class confusion table, and images of false positives and false negatives. Its matching ignores the class, so that it can count confusions between classes. Its precision and recall are therefore not the scores of section 7. The report quotes `metrics.json` for scores.
+
+## 10. Application
+
+`app.py` is a Gradio application. The user uploads an image or a video of at most 30 s and 100 MB, chooses a model and sets a confidence threshold (default 0.25). The application shows the annotated image or video, the count per vehicle class, a table of every detection with its confidence and box, and the inference time. It gives a clear message for an unsupported file type, an empty or corrupt file, missing or unreadable weights, a video that is too long or too large, and an input with no detections. The steps to run it are in the root `README.md`.
+
+## 11. Reproducibility
+
+- The dependencies are pinned in `requirements.txt`, and every run saves `env.json` with the GPU, driver, CUDA, PyTorch, Ultralytics and Python versions.
+- Every run saves the config it used (`config.yaml`, `source_config.yaml`) and the full Ultralytics arguments (`args.yaml`).
+- The subset is fixed by `data/uvh26/subset_manifest.json` and the Hugging Face revision in [DATASET.md](DATASET.md). The split lists are committed and frozen.
+- Seeds are fixed for the subset (42), the split (42), training (0, 1, 2), the bootstrap (42) and the sample figure (0).
+- Every table and plot in the report comes from `results/` through `src/stats.py` and `src/make_tables.py`. Weights, datasets and videos are not in git. The weights are on the group's shared Drive.
+
+## Open items
+
+These must be done before the text goes into the Google Doc:
+
+1. **YOLO11s machine.** The YOLO11s row of Table M3 comes from `results/E1/yolo11s_seed0/env.json` on the unmerged branch `codex/qee110-assigned-issues`. Check it again when Qee110's results are merged, and check that the YOLO11s `args.yaml` still differs from RT-DETR-l only in the model and the learning rate.
+2. **E2 and E4.** Add their machine to Table M3 when Naszrul-NZL's runs finish.
+3. **Speed.** Section 8 describes `src/benchmark.py`. The benchmark has not run yet. Confirm the reference machine when it runs.
+4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Add an IEEE reference for COCO after someone in the group has opened the paper.
+5. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
+
+## References used here
+
+The numbers in brackets point to the files where the full IEEE reference is.
+
+- [D1] UVH-26: reference [1] in [DATASET.md](DATASET.md).
+- [T2] RT-DETR (CVPR 2024): reference [2] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
+- [T5] RT-DETR preprint: reference [5] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
+- [T7] Ultralytics YOLO11: reference [7] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
