@@ -1,0 +1,12 @@
+# One-epoch timing on the full frozen split. Pass --epochs 1 to train.py.
+exp: smoke
+model: yolo11s.pt
+data: data/uvh26/yolo_MV/data.yaml
+imgsz: 640
+epochs: 50
+batch: 4
+workers: 4
+optimizer: AdamW
+lr0: 0.001
+warmup_bias_lr: 0.0
+close_mosaic: 0

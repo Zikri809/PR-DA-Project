@@ -2,8 +2,10 @@
 
 import argparse
 import copy
+import hashlib
 import json
 import os
+import re
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -11,9 +13,17 @@ import numpy as np
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
 
+from scoring_protocol import has_standard_operating_point
+
 
 def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def evaluation_dir(root: Path, run: str) -> Path:
+    """Resolve a manifest entry naming a run or a specific evaluation folder."""
+    path = root / run
+    return path if (path / "ground_truth.json").is_file() else path / "test"
 
 
 def scores(evaluator: COCOeval) -> tuple[np.ndarray, list[float | None]]:
@@ -78,15 +88,35 @@ def interval(values: np.ndarray) -> dict:
             "valid_draws": len(valid)}
 
 
+def paired_training_seeds(groups: dict) -> bool:
+    seed_sets = []
+    for runs in groups.values():
+        seeds = []
+        for run in runs:
+            match = re.search(r"_seed(\d+)(?:/|$)", Path(run).as_posix())
+            if match is None:
+                return False
+            seeds.append(int(match[1]))
+        if not seeds or len(seeds) != len(set(seeds)):
+            return False
+        seed_sets.append(set(seeds))
+    return all(seeds == seed_sets[0] for seeds in seed_sets)
+
+
 def view_clusters(ground_truth: dict, group_report: Path | None) -> list[np.ndarray]:
     """Image positions grouped by camera view, in COCO's sorted image-id order."""
+    images = sorted(ground_truth["images"], key=lambda item: item["id"])
+    if group_report is None:
+        return [np.array([position]) for position in range(len(images))]
     view = {}
-    if group_report and group_report.is_file():
-        for group in read_json(group_report)["groups"]:
-            view.update({Path(member).name: group["group_id"] for member in group["members"]})
+    for group in read_json(group_report)["groups"]:
+        view.update({Path(member).name: group["group_id"] for member in group["members"]})
+    missing = sorted({image["file_name"] for image in images} - view.keys())
+    if missing:
+        raise ValueError(f"{group_report} has no view group for {len(missing)} evaluated images, including {missing[0]}")
     clusters: dict = {}
-    for position, image in enumerate(sorted(ground_truth["images"], key=lambda item: item["id"])):
-        clusters.setdefault(view.get(image["file_name"], f"alone {position}"), []).append(position)
+    for position, image in enumerate(images):
+        clusters.setdefault(view[image["file_name"]], []).append(position)
     return [np.array(positions) for positions in clusters.values()]
 
 
@@ -99,8 +129,7 @@ def summarize_experiment(root: Path, groups: dict, draws: int, seed: int,
             raise ValueError(f"{label}: provide at least one run and list each run once")
         metrics, point, curves, matches = [], [], [], []
         for run in runs:
-            # A manifest entry is a run folder, or an output folder such as <run>/test_ST.
-            test = root / run if (root / run / "ground_truth.json").is_file() else root / run / "test"
+            test = evaluation_dir(root, run)
             gt = read_json(test / "ground_truth.json")
             if not gt["images"] or not gt["annotations"]:
                 raise ValueError(f"{test}: test ground truth has no images or annotations")
@@ -110,7 +139,10 @@ def summarize_experiment(root: Path, groups: dict, draws: int, seed: int,
                 raise ValueError(f"{test}: test ground truth differs within the comparison")
             model = CocoMatches(gt, read_json(test / "predictions.json"))
             ap, curve = model.rescore(np.arange(model.image_count))
-            metrics.append(read_json(test / "metrics.json"))
+            run_metrics = read_json(test / "metrics.json")
+            if not has_standard_operating_point(run_metrics):
+                raise ValueError(f"{test}: re-evaluate to record precision, recall and F1 at confidence 0.25 and IoU 0.5")
+            metrics.append(run_metrics)
             matches.append(model)
             point.append(ap)
             curves.append(curve)
@@ -167,26 +199,37 @@ def main() -> None:
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--draws", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--groups", type=Path, default=Path("data/splits/camera_group_report.json"),
-                        help="camera-view groups used as the bootstrap resampling unit")
+    resampling = parser.add_mutually_exclusive_group()
+    resampling.add_argument("--groups", type=Path, default=Path("data/splits/camera_group_report.json"),
+                            help="camera-view groups used as the bootstrap resampling unit")
+    resampling.add_argument("--iid", action="store_true", help="resample individual images for ungrouped fixtures")
     args = parser.parse_args()
     if args.draws < 2:
         parser.error("--draws must be at least two")
     manifest = read_json(args.manifest)
     if not manifest or any(len(groups) < 2 for groups in manifest.values()):
         parser.error("Each experiment must specify at least two comparison groups")
+    group_report = None if args.iid else args.groups
+    if group_report is not None and not group_report.is_file():
+        parser.error(f"Missing camera-view groups: {group_report}")
     output = {
         "bootstrap_seed": args.seed,
         "bootstrap_draws": args.draws,
+        "bootstrap_resampling": ({"unit": "image"} if group_report is None else {
+            "unit": "camera_view", "path": group_report.as_posix(),
+            "sha256": hashlib.sha256(group_report.read_bytes()).hexdigest(),
+        }),
         "recall_grid": np.linspace(0, 1, 101).tolist(),
         "experiments": {},
     }
     for name, groups in manifest.items():
+        if name in ("E3", "E3_ST") and not paired_training_seeds(groups):
+            parser.error(f"{name} requires the same completed training seeds for both label configurations")
         print(f"Scoring {name}")
         # Suppress pycocotools progress prints without retaining the whole bootstrap log.
         with open(os.devnull, "w") as log, redirect_stdout(log):
             output["experiments"][name] = summarize_experiment(args.results, groups, args.draws, args.seed,
-                                                                      args.groups)
+                                                                      group_report)
     path = args.results / "stats" / "summary.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, indent=2, allow_nan=False) + "\n", encoding="utf-8")

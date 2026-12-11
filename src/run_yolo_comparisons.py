@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from scoring_protocol import has_standard_operating_point
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path("data/uvh26")
@@ -70,11 +72,27 @@ def training_inputs(inputs: dict) -> dict:
     return {**inputs, "dataset": dataset}
 
 
+def evaluation_ready(output: Path) -> bool:
+    if not all((output / name).is_file() for name in TEST_OUTPUTS):
+        return False
+    try:
+        metrics = json.loads((output / "metrics.json").read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return has_standard_operating_point(metrics)
+
+
+def completed_epochs(run: Path) -> list[int]:
+    with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
+        return [int(row["epoch"]) for row in csv.DictReader(stream)]
+
+
 def run_one(config: Path, seed: int, dataset_state: dict) -> None:
     settings = yaml.safe_load((ROOT / config).read_text(encoding="utf-8"))
     run = ROOT / "results" / settings["exp"] / f"{config.stem}_seed{seed}"
     record = run / "comparison_inputs.json"
     inputs = {"dataset": dataset_state, "settings": settings, "seed": seed}
+    budget = list(range(1, settings["epochs"] + 1))
     test_changed = False
     if not run.exists():
         run.mkdir(parents=True)
@@ -85,13 +103,16 @@ def run_one(config: Path, seed: int, dataset_state: dict) -> None:
         if recorded is None or training_inputs(recorded) != training_inputs(inputs):
             raise ValueError(f"{run} already exists with missing or different recorded inputs")
         test_changed = recorded != inputs
-    with (run / "results.csv").open(encoding="utf-8", newline="") as stream:
-        epochs = [int(row["epoch"]) for row in csv.DictReader(stream)]
-    if epochs != list(range(1, settings["epochs"] + 1)) or not (run / "weights" / "best.pt").is_file():
+        epochs = completed_epochs(run)
+        if 0 < len(epochs) < len(budget) and epochs == budget[:len(epochs)]:
+            run_script("train", "--config", str(config), "--seed", str(seed), "--resume")
+    if (completed_epochs(run) != budget
+            or not (run / "weights" / "best.pt").is_file()
+            or not (run / "source_config.yaml").is_file()):
         raise ValueError(f"{run} did not finish its epoch budget. Its existing files have been preserved.")
     # Both models are scored on both label sets, so neither is judged only by the other's labels.
     for labels, folder in (("MV", "test"), ("ST", "test_ST")):
-        if test_changed or not all((run / folder / name).is_file() for name in TEST_OUTPUTS):
+        if test_changed or not evaluation_ready(run / folder):
             run_script("evaluate", "--run", str(run), "--data", str(DATA / f"yolo_{labels}" / "data.yaml"),
                        "--name", folder)
     if test_changed:

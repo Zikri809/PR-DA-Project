@@ -1,6 +1,18 @@
 # UVH-26 split and dataset-analysis review
 
-Status: this review covers the dHash splitter from PR #30. PR #31 replaced it with the ORB-verified splitter and froze the split. See [SPLITS.md](SPLITS.md) for the current method.
+## Frozen split cross-review for issue #25
+
+The revised lists contain 1,719 train, 800 validation and 396 test frames. Together with both removal lists, they account for all 3,800 images in the subset manifest and on disk. The validation list matches the official validation sample. No filename, recorded view group or byte-identical JPEG crosses the three active splits.
+
+The [all-pairs hits](../results/leak_audit/hits.json) and [review ledger](../data/splits/test_leak_review.csv) account for 30 removals among 124 flagged frames. The other 94 flagged frames remained in test. Four additional removals share a recorded view group with a flagged removal. Every reviewed partner is still in train or validation. A spot check agreed with three removal decisions (136842, 569132 and 955120) and two retention decisions (10678 and 606443). The retained pair for 984715 was difficult to verify because its partner is a dark frame. Residual leakage remains possible where the visual matcher misses a camera, and train and validation were outside the all-pairs check of the test set. [Split audit](SPLITS.md).
+
+I ran `src/data/analyze_uvh26.py --root <repo>/data/uvh26` from a scratch directory and reconciled both COCO annotations and converted YOLO memberships against the frozen lists. Independent counts matched for boxes per class, images per class, summaries per split and the COCO area bins. The train, validation and test sets contain 20,507, 9,735 and 4,524 MV boxes, and 21,853, 10,413 and 4,839 ST boxes. Using bounding-box area instead of the stored COCO area changed the size bin of one test annotation in each label set. Use the stored COCO area for dataset summaries and the evaluator's bounding-box area for size-binned AP, and name the convention in each table.
+
+The reviewed frame 863123 shows headlights in a dark scene, and its capture time is unverified. The dataset summary states that lighting conditions have not been systematically labeled. It reports the 396-image post-audit test list alongside the distinction that the camera-group JSON records the pre-audit count.
+
+## Original dHash review
+
+PR #31 replaced the dHash splitter from PR #30 with the ORB-verified splitter.
 
 Reviewed the scripts merged in [PR #30](https://github.com/Zikri809/PR-DA-Project/pull/30). Review of the frozen data requires the shared subset, the committed split lists, and the output of the final analysis run.
 

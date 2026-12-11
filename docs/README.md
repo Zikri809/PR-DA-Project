@@ -13,7 +13,7 @@ Images are in `images/project/` (UUM logo + page renders of the PDF) and `images
 - [EXPERIMENTS.md](EXPERIMENTS.md): split-freeze criteria, smoke test, controlled comparisons and report commands.
 - [YOLO_VEHICLE_LITERATURE.md](YOLO_VEHICLE_LITERATURE.md): vehicle-detection papers and IEEE references for the literature review.
 - [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md): DETR and RT-DETR papers, IEEE references and the reason for RT-DETR-l.
-- [UVH26_SPLIT_REVIEW.md](UVH26_SPLIT_REVIEW.md): review findings and checks on the smoke sample.
+- [UVH26_SPLIT_REVIEW.md](UVH26_SPLIT_REVIEW.md): frozen split spot checks and independent dataset counts.
 - [TRAFFIC_DATASET_LITERATURE.md](TRAFFIC_DATASET_LITERATURE.md): checked traffic-dataset papers and comparison rows for the report.
 - [PROBLEM_AND_OBJECTIVES.md](PROBLEM_AND_OBJECTIVES.md): problem statement, measurable objectives mapped to the experiments, and a draft Introduction.
 - [SURVEILLANCE_LITERATURE.md](SURVEILLANCE_LITERATURE.md): traffic surveillance system papers, the merged comparison table of the group's papers, the research gap and a draft Literature Review paragraph.
