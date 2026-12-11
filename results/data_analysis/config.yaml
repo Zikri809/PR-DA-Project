@@ -1,0 +1,7 @@
+root: data/uvh26
+seed: 42
+labels: [MV, ST]
+dataset_revision: 59f82c57821e8a54dc40bc1f42e83909dbad0b70
+grey_max_channel_diff: 3.0
+broken_min_flat_share: 0.5
+sample_seed: 0
