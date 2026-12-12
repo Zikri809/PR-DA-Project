@@ -9,7 +9,7 @@ All numbers below come from `results/error_analysis/`, written by `src/analysis/
 - **Input.** The test predictions written by `src/evaluate.py`: 396 test images and 4,524 MV boxes, using the validation-selected checkpoint of each seed.
 - **Operating point.** Confidence 0.25 and IoU 0.5, as in `metrics.json`.
 - **Matching.** Matching is done per class, in the same way as COCOeval, so TP, FP and FN equal `operating_point` in each run's `metrics.json`. The script checks this and fails if they differ. For YOLO11s they match for all three seeds: 3660/1917/864, 3662/1910/862 and 3653/1867/871.
-- **Error types.** Each false positive gets one type, in the order used by TIDE [Bolya et al., ECCV 2020], without TIDE's weighting by AP:
+- **Error types.** Each false positive gets one type, following TIDE's definitions [Bolya et al., ECCV 2020], without TIDE's weighting by AP. The script checks the types in the order below. TIDE checks localisation first, so some boxes counted here as class errors are localisation errors in TIDE:
   - **class:** IoU ≥ 0.5 with a box of another class.
   - **duplicate:** IoU ≥ 0.5 with a box of its own class that a higher-scoring prediction already took.
   - **localisation:** 0.1 ≤ IoU < 0.5 with a box of its own class.
