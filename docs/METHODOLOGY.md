@@ -82,6 +82,8 @@ Three settings need a reason:
 
 **Determinism.** `src/train.py` seeds Python, NumPy and PyTorch and passes `deterministic=True` to Ultralytics. Ultralytics only warns when an operation is not deterministic, and the `grid_sample` operation in RT-DETR is one of them. Runs with the same seed can therefore differ a little. The three seeds show this variation.
 
+The E1 YOLO11s seed 1 run was interrupted and resumed from `weights/last.pt` at epoch 40. Its `args.yaml` names `last.pt` as the model, and `results.csv` has epochs 1 to 50 with no repeats. The `time` column restarts at the resume (3559.94 s at epoch 39 and 239.33 s at epoch 40), so it is not the total training time of that run. Do not use it for cost figures.
+
 Table M3 gives the machines. All have the same pinned stack from `requirements.txt`.
 
 Table M3. Training machines (source: `env.json` in each run folder).
@@ -89,7 +91,7 @@ Table M3. Training machines (source: `env.json` in each run folder).
 | Runs | GPU | Driver | CUDA | PyTorch | Ultralytics | Python | OS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 RT-DETR-l, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
-| E1 YOLO11s and E3 YOLO11s ST (provisional, see Open items) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
+| E1 YOLO11s (seeds 0 and 1) and E3 YOLO11s ST (seed 0) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
 | E2 and E4 YOLO11n, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), a second laptop | 581.86 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.8 | Windows 11 |
 
 ## 6. Experiments
@@ -184,10 +186,10 @@ The report uses these measures:
 
 These must be done before the text goes into the Google Doc:
 
-1. **YOLO11s machine.** The YOLO11s row of Table M3 comes from `results/E1/yolo11s_seed0/env.json` on the unmerged branch `codex/qee110-assigned-issues`. Check it again when Qee110's results are merged, and check that the YOLO11s `args.yaml` still differs from RT-DETR-l only in the model and the learning rate.
+1. **YOLO11s machine.** Done for seeds 0 and 1. The Table M3 row matches `results/E1/yolo11s_seed{0,1}/env.json` and `results/E3/yolo11s_st_seed0/env.json`. The YOLO11s `args.yaml` differs from the RT-DETR-l one only in the model, the learning rate, the path keys and, for seed 1, `resume`. Check seed 2 when Qee110 adds it, because the E1 YOLO11s seed 2 run is not in `results/` yet.
 2. **E2 and E4.** Done: their machine is in Table M3 (`results/E4/yolo11n_seed0/env.json`). The E2 fine-tuned scores still need the E1 YOLO11s checkpoints.
 3. **Speed.** Section 8 describes `src/benchmark.py`. The benchmark has not run yet. Confirm the reference machine when it runs.
-4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Add an IEEE reference for COCO after someone in the group has opened the paper.
+4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Cite [D2], which is below. Its title, authors, venue and pages were checked against the Crossref record of its DOI. Someone in the group should still open the paper. The AP over IoU 0.50:0.95 and the size limits may be defined on the COCO evaluation page or in pycocotools and not in the 2014 paper. If so, Equations 5 and 6 need another source.
 5. **Which mAP to quote.** The E1 RT-DETR-l values posted on issue #3 (mAP@0.5:0.95 0.518 ± 0.010) are the Ultralytics validator values from `metrics.json`. The report tables use the pycocotools values from `src/stats.py` (section 7), which can differ a little. Quote the `src/stats.py` values in the report.
 6. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
 
@@ -199,3 +201,4 @@ The numbers in brackets point to the files where the full IEEE reference is.
 - [T2] RT-DETR (CVPR 2024): reference [2] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
 - [T5] RT-DETR preprint: reference [5] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
 - [T7] Ultralytics YOLO11: reference [7] in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
+- [D2] T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan, P. Dollár, and C. L. Zitnick, "Microsoft COCO: Common objects in context," in *Computer Vision – ECCV 2014*, 2014, pp. 740–755, doi: 10.1007/978-3-319-10602-1_48.
