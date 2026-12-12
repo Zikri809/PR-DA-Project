@@ -7,3 +7,11 @@ yolo11s,3,FP,background,617.0,23.8118,0.325,0.008
 yolo11s,3,FN,class,386.0,12.53,0.4459,0.0162
 yolo11s,3,FN,localisation,119.0,10.5357,0.1375,0.0123
 yolo11s,3,FN,missed,360.6667,14.8436,0.4166,0.0149
+rtdetr-l,3,FP,class,1682.0,103.1843,0.3533,0.0132
+rtdetr-l,3,FP,duplicate,154.3333,14.0119,0.0324,0.0018
+rtdetr-l,3,FP,localisation,437.0,16.5227,0.0919,0.0043
+rtdetr-l,3,FP,class+localisation,396.3333,11.6762,0.0833,0.0016
+rtdetr-l,3,FP,background,2089.6667,91.9366,0.4391,0.0114
+rtdetr-l,3,FN,class,220.0,7.0,0.5889,0.0339
+rtdetr-l,3,FN,localisation,60.0,10.8167,0.16,0.0245
+rtdetr-l,3,FN,missed,94.0,7.8102,0.251,0.0124
