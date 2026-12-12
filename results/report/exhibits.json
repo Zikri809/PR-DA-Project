@@ -2,25 +2,36 @@
   "table_04_e1.csv": {
     "caption": "Table 4. YOLO11s and RT-DETR-l on the held-out UVH-26 test split",
     "sources": [
-      "results/stats/summary.json"
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
     ]
   },
   "table_05_e2.csv": {
     "caption": "Table 5. COCO-pretrained and fine-tuned YOLO11s on the shared classes",
     "sources": [
-      "results/stats/summary.json"
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
     ]
   },
   "table_06_e3.csv": {
     "caption": "Table 6. YOLO11s trained with majority-vote and STAPLE consensus labels, scored on MV labels",
     "sources": [
-      "results/stats/summary.json"
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
     ]
   },
   "table_07_e3_st.csv": {
     "caption": "Table 7. YOLO11s trained with majority-vote and STAPLE consensus labels, scored on ST labels",
     "sources": [
-      "results/stats/summary.json"
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
+    ]
+  },
+  "table_08_e4.csv": {
+    "caption": "Table 8. YOLO11s and YOLO11n on the held-out UVH-26 test split",
+    "sources": [
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
     ]
   },
   "table_09_e1_per_class.csv": {
@@ -33,6 +44,13 @@
     "caption": "Figure 4. E1 macro precision–recall at IoU 0.50, averaged over seeds",
     "sources": [
       "results/stats/summary.json"
+    ]
+  },
+  "figure_06_accuracy_fps.png": {
+    "caption": "Figure 6. Held-out accuracy and throughput on the reference machine",
+    "sources": [
+      "results/stats/summary.json",
+      "results/benchmark/summary.json"
     ]
   }
 }
