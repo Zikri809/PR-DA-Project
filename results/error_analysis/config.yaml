@@ -1,0 +1,10 @@
+data: data/uvh26/yolo_MV/data.yaml
+confidence: 0.25
+iou: 0.5
+background_iou: 0.1
+frame_quality: results/data_analysis/frame_quality.csv
+gallery_per_row: 6
+runs:
+  yolo11s_seed0: results/E1/yolo11s_seed0/test/predictions.json
+  yolo11s_seed1: results/E1/yolo11s_seed1/test/predictions.json
+  yolo11s_seed2: results/E1/yolo11s_seed2/test/predictions.json

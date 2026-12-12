@@ -1,0 +1,55 @@
+{
+  "errors": "results/error_analysis/yolo11s_seed0/errors.json",
+  "type": "background",
+  "population": 635,
+  "sample": 60,
+  "seed": 0,
+  "judged": 60,
+  "verdicts": {
+    "unlabelled": {
+      "count": 27,
+      "share": 0.45,
+      "wilson95": [
+        0.33093453853760824,
+        0.575082854510185
+      ],
+      "meaning": "a whole vehicle of a UVH-26 class that has no ground-truth box"
+    },
+    "partial": {
+      "count": 20,
+      "share": 0.3333333333333333,
+      "wilson95": [
+        0.2272909421592783,
+        0.459433701333366
+      ],
+      "meaning": "a vehicle cut by the frame edge or mostly hidden, with no ground-truth box"
+    },
+    "inside_gt": {
+      "count": 2,
+      "share": 0.03333333333333333,
+      "wilson95": [
+        0.009189126490150246,
+        0.11363987528925378
+      ],
+      "meaning": "part of a vehicle that has a ground-truth box (the box is too small to overlap it)"
+    },
+    "not_vehicle": {
+      "count": 6,
+      "share": 0.1,
+      "wilson95": [
+        0.04664219945723587,
+        0.20149694492511044
+      ],
+      "meaning": "no vehicle: a person, a stall, a shadow or another object"
+    },
+    "unclear": {
+      "count": 5,
+      "share": 0.08333333333333333,
+      "wilson95": [
+        0.03611992405048589,
+        0.18069168468112481
+      ],
+      "meaning": "cannot tell from the image"
+    }
+  }
+}

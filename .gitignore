@@ -26,6 +26,10 @@ results/**
 !results/report/*
 !results/error_analysis/**/*.csv
 !results/error_analysis/**/summary.json
+!results/error_analysis/**/*_summary.json
+!results/error_analysis/**/*.jpg
+!results/error_analysis/aggregate/*.png
+!results/error_analysis/**/config.yaml
 !results/leak_audit/hits.json
 !results/data_analysis/*.csv
 !results/data_analysis/reconciliation.json

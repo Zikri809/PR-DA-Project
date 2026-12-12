@@ -1,0 +1,9 @@
+model,seeds,error,type,count_mean,count_sd,share_mean,share_sd
+yolo11s,3,FP,class,882.6667,6.5064,0.4651,0.0043
+yolo11s,3,FP,duplicate,106.6667,11.5902,0.0563,0.0069
+yolo11s,3,FP,localisation,182.6667,0.5774,0.0963,0.0016
+yolo11s,3,FP,class+localisation,109.0,8.8882,0.0574,0.004
+yolo11s,3,FP,background,617.0,23.8118,0.325,0.008
+yolo11s,3,FN,class,386.0,12.53,0.4459,0.0162
+yolo11s,3,FN,localisation,119.0,10.5357,0.1375,0.0123
+yolo11s,3,FN,missed,360.6667,14.8436,0.4166,0.0149
