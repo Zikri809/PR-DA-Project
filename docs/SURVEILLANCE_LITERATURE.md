@@ -66,6 +66,6 @@ The numbers in brackets follow the merged table. Replace them with the final IEE
 
 [S3] L. Wen, D. Du, Z. Cai, Z. Lei, M.-C. Chang, H. Qi, J. Lim, M.-H. Yang, and S. Lyu, “UA-DETRAC: A new benchmark and protocol for multi-object detection and tracking,” *Computer Vision and Image Understanding*, vol. 193, Art. no. 102907, 2020, doi: [10.1016/j.cviu.2020.102907](https://doi.org/10.1016/j.cviu.2020.102907). Checked text: [arXiv:1511.04136v4](https://arxiv.org/abs/1511.04136v4).
 
-[S4] Z. Luo, F. Branchaud-Charron, C. Lemaire, J. Konrad, S. Li, A. Mishra, A. Achkar, J. Eichel, and P.-M. Jodoin, “MIO-TCD: A new benchmark dataset for vehicle classification and localization,” *IEEE Transactions on Image Processing*, 2018, doi: [10.1109/TIP.2018.2848705](https://doi.org/10.1109/TIP.2018.2848705). Add the volume, issue and pages from IEEE Xplore.
+[S4] Z. Luo, F. Branchaud-Charron, C. Lemaire, J. Konrad, S. Li, A. Mishra, A. Achkar, J. Eichel, and P.-M. Jodoin, “MIO-TCD: A new benchmark dataset for vehicle classification and localization,” *IEEE Transactions on Image Processing*, vol. 27, no. 10, pp. 5129–5141, 2018, doi: [10.1109/TIP.2018.2848705](https://doi.org/10.1109/TIP.2018.2848705).
 
 References for rows 5–15 are in the owners' files listed in the last column.

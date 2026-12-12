@@ -71,7 +71,7 @@ This study addresses these gaps with a controlled comparison of YOLO11s and RT-D
 
 [8] Z. Zheng, J. Zhao, J. Fan, R. Bai, J. Zhao, and J. Liu, "A complex roadside object detection model based on multi-scale feature pyramid network," *Scientific Reports*, vol. 15, Art. no. 15992, 2025, doi: 10.1038/s41598-025-99544-1.
 
-[9] Z. Luo, F. Branchaud-Charron, C. Lemaire, J. Konrad, S. Li, A. Mishra, A. Achkar, J. Eichel, and P.-M. Jodoin, "MIO-TCD: A new benchmark dataset for vehicle classification and localization," *IEEE Transactions on Image Processing*, 2018, doi: 10.1109/TIP.2018.2848705.
+[9] Z. Luo, F. Branchaud-Charron, C. Lemaire, J. Konrad, S. Li, A. Mishra, A. Achkar, J. Eichel, and P.-M. Jodoin, "MIO-TCD: A new benchmark dataset for vehicle classification and localization," *IEEE Transactions on Image Processing*, vol. 27, no. 10, pp. 5129–5141, 2018, doi: 10.1109/TIP.2018.2848705.
 
 [10] J. Zhu, X. Li, P. Jin, Q. Xu, Z. Sun, and X. Song, "MME-YOLO: Multi-sensor multi-level enhanced YOLO for robust vehicle detection in traffic surveillance," *Sensors*, vol. 21, no. 1, Art. no. 27, 2021, doi: 10.3390/s21010027.
 
