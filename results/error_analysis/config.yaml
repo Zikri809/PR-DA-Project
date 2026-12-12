@@ -8,3 +8,6 @@ runs:
   yolo11s_seed0: results/E1/yolo11s_seed0/test/predictions.json
   yolo11s_seed1: results/E1/yolo11s_seed1/test/predictions.json
   yolo11s_seed2: results/E1/yolo11s_seed2/test/predictions.json
+  rtdetr-l_seed0: results/E1/rtdetr-l_seed0/test/predictions.json
+  rtdetr-l_seed1: results/E1/rtdetr-l_seed1/test/predictions.json
+  rtdetr-l_seed2: results/E1/rtdetr-l_seed2/test/predictions.json

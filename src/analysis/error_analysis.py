@@ -522,7 +522,7 @@ def plot(output: Path, groups: dict[str, list[str]]) -> None:
         axes[0].set_title("False positives by type", loc="left", fontsize=10)
         axes[1].set_title("Missed boxes by type", loc="left", fontsize=10)
         if len(names) > 1:
-            axes[0].legend(frameon=False, loc="lower right")
+            axes[0].legend(frameon=False, loc="center right")
         fig.tight_layout()
         fig.savefig(output / "aggregate" / "error_types.png", dpi=150)
         plt.close(fig)
