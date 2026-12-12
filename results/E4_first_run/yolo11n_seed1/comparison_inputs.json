@@ -1,0 +1,28 @@
+{
+  "dataset": {
+    "counts": {
+      "train": 1719,
+      "val": 800,
+      "test": 396
+    },
+    "split_files_sha256": {
+      "subset_manifest.json": "8394c271cd3aafed0729bc70fb9abaab556866d64c8974b5760219b883c09cdd",
+      "train.txt": "9b389287946e7f8821f7e5fa54f8678da559c475f8a47fd623d0bcde48f8780a",
+      "val.txt": "8935a39607084436264bd0b03f9215a8d614983b5af948b787ce086641a144cc",
+      "test.txt": "b1c63e71068bdf9a7dea1ac9450d3d4ef3d7c52f8ed8893942c620a156702dd1"
+    }
+  },
+  "settings": {
+    "exp": "E4",
+    "model": "yolo11n.pt",
+    "data": "data/uvh26/yolo_MV/data.yaml",
+    "imgsz": 640,
+    "epochs": 50,
+    "batch": 4,
+    "workers": 4,
+    "optimizer": "AdamW",
+    "lr0": 0.001,
+    "warmup_bias_lr": 0.0
+  },
+  "seed": 1
+}

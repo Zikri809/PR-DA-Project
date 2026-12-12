@@ -1,0 +1,484 @@
+{
+  "settings": {
+    "imgsz": 640,
+    "rect": false,
+    "device": "cuda:0",
+    "batch": 1,
+    "verbose": false,
+    "quantize": 32,
+    "conf": 0.25,
+    "max_det": 300,
+    "precision": "FP32",
+    "warmup_batches": 10,
+    "timed_batches": 100,
+    "timed_stages": "preprocessing, inference, and postprocessing; images decoded beforehand"
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "driver": "621.14",
+    "cuda": "12.6",
+    "torch": "2.14.0+cu126",
+    "ultralytics": "8.4.163",
+    "python": "3.13.2",
+    "os": "Windows-11-10.0.26300-SP0"
+  },
+  "images": [
+    {
+      "file": "103499.jpg",
+      "sha256": "6f1dafb160dfaa97b468a871f6be60dd9d5f44115f7f0c9eeb59e060cb1b5edd"
+    },
+    {
+      "file": "109448.jpg",
+      "sha256": "7c8f639868349d544c180ba9f9b386ce0b21abf8ecca03b7158db399b4f888d5"
+    },
+    {
+      "file": "114923.jpg",
+      "sha256": "a9b051f8ac3599515d34368ee3cda710fd7fdf3fb05edf41a425016132fbff69"
+    },
+    {
+      "file": "120941.jpg",
+      "sha256": "03cee6408e2ee1154a699df7948965397893e5788cca39cf63b7d9d16d7d89c1"
+    },
+    {
+      "file": "130610.jpg",
+      "sha256": "f1b8a48200a8a3c1128b2c04336af2e873e150c81db02c00aafaa5c7e0345995"
+    },
+    {
+      "file": "145442.jpg",
+      "sha256": "1b4da1570aa9f0a3e65b0159b6a995daede066a27f4d4a8654af74fa5ac00f00"
+    },
+    {
+      "file": "158187.jpg",
+      "sha256": "123b9d89f07b4fa6c6acc3d75a4cba1f19b4ab32823878b6b7f6698866eb3086"
+    },
+    {
+      "file": "162053.jpg",
+      "sha256": "6283e5299bbb3fc28cdd472d05a1494eef7d295ffa94feb01ee4b2a799d92167"
+    },
+    {
+      "file": "176653.jpg",
+      "sha256": "cfcf472de4e5644c768ea4017a404c41460d891c4055bed40c59f2093ed0d02b"
+    },
+    {
+      "file": "181911.jpg",
+      "sha256": "a99e7b9c759eccffe9fd847f71fce3927c3cea706346153a4d07da8ce13b8dfd"
+    },
+    {
+      "file": "192983.jpg",
+      "sha256": "8126319c9d4d9d0e9a9aeb8df90f9d713c21c34979f5b6a687274891649c6c2c"
+    },
+    {
+      "file": "196046.jpg",
+      "sha256": "cf913d385157107bb8568e162f49e80395808346aa472b564c106687549eb982"
+    },
+    {
+      "file": "209496.jpg",
+      "sha256": "91a2a7f7616ccc1e9cdd87b728903eec2b98ebdaa1e2cab47bbb8370f57a151d"
+    },
+    {
+      "file": "217201.jpg",
+      "sha256": "114a8bbf938d9aeed0e49f0b6190b426a876571af51f81db1b2295d9a8a550b1"
+    },
+    {
+      "file": "223.jpg",
+      "sha256": "96c405155a8117b2a8a0044d02dae8b54e236f72a2f8335c46a5492fb694ae92"
+    },
+    {
+      "file": "230619.jpg",
+      "sha256": "a441e010ba300ef56160862fb317ba0308254268c1f45eaf06a0675190c02853"
+    },
+    {
+      "file": "238173.jpg",
+      "sha256": "e92ecf9a1b828072118459cb8381009c120e8e633f113747956f14f7f7eb8062"
+    },
+    {
+      "file": "260960.jpg",
+      "sha256": "40c093b090a1f570a881ce7dcf994938bc364835cd9be196f1181c8af7245318"
+    },
+    {
+      "file": "268216.jpg",
+      "sha256": "7639e5550dc3d220612ad03f1107c322a11f27030221eb4915dc1fcc24c9836f"
+    },
+    {
+      "file": "273493.jpg",
+      "sha256": "31bd5ae89b0a3f2228d58db56e86b22733fb88447c2b9ee4f5730cc5ade02dac"
+    },
+    {
+      "file": "281312.jpg",
+      "sha256": "305b3e7d1bdcfcb872962601761253bd59137fca1b4012bef48afbaa48550a31"
+    },
+    {
+      "file": "285763.jpg",
+      "sha256": "b67b27e3d419d1751a068254c22eb35a05b91c99f71a6387baa9cd31ede39bf7"
+    },
+    {
+      "file": "29771.jpg",
+      "sha256": "7e3d3f7b209bad0ac4ff4830bc662da51f46f833f5be2f90273915b1f36ea3bb"
+    },
+    {
+      "file": "307593.jpg",
+      "sha256": "785d8697ea614d766e0d5531aad67be7c90ccd15c9ae91cdc3d13bdaffe98161"
+    },
+    {
+      "file": "329566.jpg",
+      "sha256": "6c544491c1897ab8527cf6b3b156ae469a73a53e343fc50d33f27e1f3fd501ba"
+    },
+    {
+      "file": "340790.jpg",
+      "sha256": "4bbdfeadb2e208b81d84a76257006ffb9da1804a511ccf5721a896a897c398d7"
+    },
+    {
+      "file": "349350.jpg",
+      "sha256": "2519a4588494cf4b0b8e3a269691ac16f741803cae27ea7ff91bc0d01fc015e5"
+    },
+    {
+      "file": "367722.jpg",
+      "sha256": "ac1511efdd3b44ab4d0ac0d0b8c36c1da58193d621caf7997c158212248c3ef9"
+    },
+    {
+      "file": "37800.jpg",
+      "sha256": "0f4dcbd5e5d9355a019f6897b6be57aa062ae48304d8feca22911f635e81a78a"
+    },
+    {
+      "file": "388849.jpg",
+      "sha256": "513b64a3ec302feaed96e29c78c9f45c61b9a4a090920cf94c954ef52dfa450c"
+    },
+    {
+      "file": "398095.jpg",
+      "sha256": "ebf08b37f8ef8cbaa9711777e0e2431b84af39f65662d4c39c8ab210b235fc88"
+    },
+    {
+      "file": "402706.jpg",
+      "sha256": "5acf7193eac24a5a3b2f54f321b0d333bb3b34e716d64d267b1778b004a4b97f"
+    },
+    {
+      "file": "412570.jpg",
+      "sha256": "6815b6d5f141b0c9bb2cbf88a527e72e493ec5913d33bd27d41eb1d3511a36d7"
+    },
+    {
+      "file": "418115.jpg",
+      "sha256": "788c573165f8f1b4ba1e0f9b9d5cbef7188ee8bc096ebbe05fc38c3c3aafbddc"
+    },
+    {
+      "file": "432117.jpg",
+      "sha256": "c666c432c68c89c4128f7b49d3885a53d9e702a4720a6ee0238f79ea4a3d849e"
+    },
+    {
+      "file": "438075.jpg",
+      "sha256": "92cc6ee02704eda55483f510a024b65bf9d1ff2c54fbaaa9b0e5b8494a941ef9"
+    },
+    {
+      "file": "440595.jpg",
+      "sha256": "70f711c51ee37281b76b60fb6fc66ced741f190cbbcbf4a2172a2da96e9805e6"
+    },
+    {
+      "file": "451814.jpg",
+      "sha256": "371dd28d5d9bf429800270d66af5faf297cd1e9d17dc726c6ca95dd668bb1b78"
+    },
+    {
+      "file": "463311.jpg",
+      "sha256": "ed11098e131d60fd37c53e75439c15033163ffb93aee60301b6c64c59ef59303"
+    },
+    {
+      "file": "473053.jpg",
+      "sha256": "b77f50db01b9884cc068bb5f9ed99f966306b141a9425a59cf398ccb5a342188"
+    },
+    {
+      "file": "490645.jpg",
+      "sha256": "3d72b0214fbd0641529a753746297cfa6151a10c0fdda2b1a11c38be4df62a4b"
+    },
+    {
+      "file": "493952.jpg",
+      "sha256": "b26731a6cdac3cb3ef28386e233e92bf654e91676344d85cc239951ca8d31064"
+    },
+    {
+      "file": "506486.jpg",
+      "sha256": "0a0dc70b3340c3d9149853fd2607c7290098ac4fd272b2a71faa8fe01035a8af"
+    },
+    {
+      "file": "514446.jpg",
+      "sha256": "96ede874aa40427eec417a355c8797b021d95c5b85b0f5b5c7ec969c9b6e1c3a"
+    },
+    {
+      "file": "521413.jpg",
+      "sha256": "5f4b6d51b35142920fa2dd404c517bdac2adf16ce2767e41f1b40cbed1e7a528"
+    },
+    {
+      "file": "530148.jpg",
+      "sha256": "36a4b0e258c20254e8d0fe989d23afa87b4301e8d75559e06643d6400c9a154f"
+    },
+    {
+      "file": "538139.jpg",
+      "sha256": "d9d6f35ad02e9b73145f5bce581d6cc743b2312b4ceccc4919ea63c16d121e4d"
+    },
+    {
+      "file": "540250.jpg",
+      "sha256": "38000edbe2c068feb0aec1385b4aa99397145b44f3055d033d862ea8a6bf64d9"
+    },
+    {
+      "file": "550116.jpg",
+      "sha256": "7c88e44597254b50b9433a5c02ff09f901febf5d0aca31907613cdc6835a0bcd"
+    },
+    {
+      "file": "558167.jpg",
+      "sha256": "01b46d141431146e674dc80f71043e80a2d17e7678d96a23e5fdd217d02e718a"
+    },
+    {
+      "file": "562987.jpg",
+      "sha256": "dd72bbeb829421373d26c29b6c3970f30a942779ee49cf48a2252472bfd579b2"
+    },
+    {
+      "file": "566489.jpg",
+      "sha256": "f319ed2e2d88c62b082989e307ed1e2247d9b8cbf5d5c2c84821685c47fb4d1a"
+    },
+    {
+      "file": "585751.jpg",
+      "sha256": "61d2be0cfa9ec1063473a14354a4fd0f401bee0732bc7595718de034737efd53"
+    },
+    {
+      "file": "589937.jpg",
+      "sha256": "6641431d04980ac9b83920203ea20f4076b134ea93fd4433b9fea44073d22eb0"
+    },
+    {
+      "file": "600554.jpg",
+      "sha256": "ecf051fc14fe5458f5a8c4d460ba0857090b84bcf0f9a5cee8fd47b7b092f1bf"
+    },
+    {
+      "file": "60514.jpg",
+      "sha256": "f21f7e1cf779c99cda2e43eb8e5759ee6a9b760050c5f21506ddb76e4e1a45e0"
+    },
+    {
+      "file": "61106.jpg",
+      "sha256": "8f065f7ca43a894de5515a6b8055018d7053ffec7c9a808ef6f829145012f1a9"
+    },
+    {
+      "file": "615989.jpg",
+      "sha256": "a992512f48e342546e58f909455f6920eb3614c8f145f824925b34338be02dc9"
+    },
+    {
+      "file": "62553.jpg",
+      "sha256": "b3a596c7c452f597c4cbc50a71a45c0eee8d75f992108ec18d5536a8c2ac7f44"
+    },
+    {
+      "file": "637231.jpg",
+      "sha256": "4ac4b866fdb46862e4d23d515309d734aee83482c57e2f917d3e95a880ef333a"
+    },
+    {
+      "file": "658842.jpg",
+      "sha256": "53856a78b4b071432baf93a49c6e0c8f5eceff253049bab3f21ede77a82fe0a2"
+    },
+    {
+      "file": "670636.jpg",
+      "sha256": "676c8d0ddc82c71b713a40ddc48991c80d9e7a69aa77856f3c5b7d725760fde2"
+    },
+    {
+      "file": "678179.jpg",
+      "sha256": "8b851f9cde7f1ace140d529b2328274f9b7eb7c1e0b698153b5b1269c98f33f6"
+    },
+    {
+      "file": "686747.jpg",
+      "sha256": "3b425983dc1e732bf28d2c212a8468b0dbf7b8b4d7d5c1d6af7dafa15d3b8981"
+    },
+    {
+      "file": "694056.jpg",
+      "sha256": "00bb0a7f016dd78b1f09a17eb5f8a8314d2dff7ecbea2ebb2a9b4a8b6a7f1ade"
+    },
+    {
+      "file": "701380.jpg",
+      "sha256": "3a88678b081b5c7c2e18fb7a1a79b49d2ceca578780122765b661e2bef7fa0fe"
+    },
+    {
+      "file": "708573.jpg",
+      "sha256": "610be7d1feccbe3f25c93dd670bc04203ea3b71affbde44f2cc4ba46132514e0"
+    },
+    {
+      "file": "715230.jpg",
+      "sha256": "75183664484bcf9e7a1930f1d6d77dac574e3afe6b56a49ea30ce3f3e83170bd"
+    },
+    {
+      "file": "721067.jpg",
+      "sha256": "5e71021ba0062131dd8048d3d8615a34da1b386c4669a5e6d2642db89839c747"
+    },
+    {
+      "file": "728735.jpg",
+      "sha256": "dbf99f6e1f70ecafc3582fdea141a90058a9e8c6900751918bf03199c333c6de"
+    },
+    {
+      "file": "746689.jpg",
+      "sha256": "f3ec5c0f94b288121bf7fc3b7b644a2ac18618b15fc7d8fbb608b46e5a3708f0"
+    },
+    {
+      "file": "769951.jpg",
+      "sha256": "9afd1de4d6fb48e576df7ba2881cdbb8ddcfe9ef9bb13155412d18173fd45ed3"
+    },
+    {
+      "file": "792697.jpg",
+      "sha256": "da45c18afe6fa0ca29dfd9bc8766cd04894eebff8706dc933508a1141a894cc1"
+    },
+    {
+      "file": "797431.jpg",
+      "sha256": "a2e66accda92f5860cfe1a038fdd48ba739414a0005f22f45ff403c062a8948e"
+    },
+    {
+      "file": "805597.jpg",
+      "sha256": "e4407887674ed9118ff40606c0bb312d68132a5d6bce5393be75d769d305a459"
+    },
+    {
+      "file": "814563.jpg",
+      "sha256": "8f3393e73995b3c0af75f33616f577a69469948452505bc06acdf16a43ee3b59"
+    },
+    {
+      "file": "817901.jpg",
+      "sha256": "3fb290352e132010506c6ff7161c791e15eaff8999a368c9b8bd82dc53118aae"
+    },
+    {
+      "file": "824857.jpg",
+      "sha256": "1be684ced2df1f0a919e0e0fdae7406d65b2f1a031368274bf6e3b606baef497"
+    },
+    {
+      "file": "830206.jpg",
+      "sha256": "cdc9bd9241bdffc1f4d2dc8bf24aaaa746ba7d0e6731a1f7b3f745af02a87487"
+    },
+    {
+      "file": "837412.jpg",
+      "sha256": "24313e79a4809454205b6f39042dacaa3510860b4c0270079ad2aa4c1fe834af"
+    },
+    {
+      "file": "840379.jpg",
+      "sha256": "07c9e3575a14bf90de02d7d4ca83c04e5f6d7874e10c1e6353a7070e78f4b7d5"
+    },
+    {
+      "file": "843964.jpg",
+      "sha256": "1943b21e56e69e0b650e8360846dbd115262d591bd921708def189b02ac00295"
+    },
+    {
+      "file": "850699.jpg",
+      "sha256": "8133d3d69da2b369e4d3eb4e81c6e4420c956a54ebfccbda204566062a53038c"
+    },
+    {
+      "file": "854120.jpg",
+      "sha256": "14e70ab81dece7f37c78e21e391b5dfa81b9b7cbaf4c3c657644971da3d6a709"
+    },
+    {
+      "file": "865706.jpg",
+      "sha256": "34c163bfbc2be7d090df726595a7d0471e5eadb3278848841fb2d1327c7d9a59"
+    },
+    {
+      "file": "880235.jpg",
+      "sha256": "1800c9c9ccb403fce1a39fcf8100e964f0ba4fc3538ddf2d64051c245824e0f5"
+    },
+    {
+      "file": "88438.jpg",
+      "sha256": "27607eee824da3fd278ad8aec56240b20704349c05edfcfdafb3c5ba57dbfc2a"
+    },
+    {
+      "file": "901176.jpg",
+      "sha256": "a76a7a67e439d8e231447ddd5e96fd76dfab51d4761cbcb11cfa443e6f9be6df"
+    },
+    {
+      "file": "915028.jpg",
+      "sha256": "1a7cf9d0efbd3d599fc3a0745f23806e50fe42db16c389ff249d566c4c406dd1"
+    },
+    {
+      "file": "923324.jpg",
+      "sha256": "f754db071e825495eb70ea64413c79d63e1c31731fa02a01ffd27e02d37fe01d"
+    },
+    {
+      "file": "927747.jpg",
+      "sha256": "e2fcb79e959fb47294949d63570335da1c608ff183288b16ec868f349241ae9c"
+    },
+    {
+      "file": "938796.jpg",
+      "sha256": "a9a1fe545fbc1dc9b932d4b8f10a5487f807ddcb952474e1334703a86b31ffe6"
+    },
+    {
+      "file": "945280.jpg",
+      "sha256": "0dcc5d7b853d49501a427cc1f1a56a80df4b52becf4a66a26c7c7497a5d89802"
+    },
+    {
+      "file": "952538.jpg",
+      "sha256": "698fb642c80d61a504820b78116a19800f92830c8c639c29e8557c16e25e9a0b"
+    },
+    {
+      "file": "957474.jpg",
+      "sha256": "fa5a2122e921cc08785d5d783964c9930e791d25ebfafb9c0d10cf89c58688f2"
+    },
+    {
+      "file": "969752.jpg",
+      "sha256": "f5af84b39034e2cf6f88c81fdc1c6550639ecb22bf02bec721eb681d9bb4f2eb"
+    },
+    {
+      "file": "974088.jpg",
+      "sha256": "ff5b7e6c8764929e6014dfdeb72c1364736f7f6d6095c46adb5231bd50e2963d"
+    },
+    {
+      "file": "979946.jpg",
+      "sha256": "3b17ba3e1909a316c6c636c370730a3117b57df141b0955cef2fdb9aaf942fce"
+    },
+    {
+      "file": "984715.jpg",
+      "sha256": "0a0c66a174decec3d6252b089555c41020cb120336559a78317b75a68ea6679f"
+    },
+    {
+      "file": "997874.jpg",
+      "sha256": "5059f47418dd65cc26a2fedd24943a58a1190de4fd411e26c693434ac8afcbb1"
+    }
+  ],
+  "models": {
+    "YOLO11s MV": {
+      "architecture": "yolo",
+      "checkpoint": "results\\E1\\yolo11s_seed0\\weights\\best.pt",
+      "sha256": "4e958e3125d38229027ae71a19c02f650cc4d6820eda91057347c27975375556",
+      "parameters": 9433210,
+      "size_mb": 19.164762,
+      "latency_ms": 10.137392999022268,
+      "fps": 98.64469100649922,
+      "batch_latency_ms_p50": 9.875250005279668,
+      "batch_latency_ms_p95": 11.28982999798609
+    },
+    "RT-DETR-l MV": {
+      "architecture": "rtdetr",
+      "checkpoint": "results\\E1\\rtdetr-l_seed0\\weights\\best.pt",
+      "sha256": "f0a723cd55be9943414b43facb6a8e48aa73789efefe8e95647b7eaa7aab4a2b",
+      "parameters": 32834846,
+      "size_mb": 66.271933,
+      "latency_ms": 27.162789999274537,
+      "fps": 36.81506943972648,
+      "batch_latency_ms_p50": 26.974349995725788,
+      "batch_latency_ms_p95": 28.36468499881448
+    },
+    "YOLO11n MV": {
+      "architecture": "yolo",
+      "checkpoint": "results\\E4\\yolo11n_seed0\\weights\\best.pt",
+      "sha256": "67f25eecc7b1ee34a2872e5e18d5f5428dff38ff9201ae7a347c46c29deb853e",
+      "parameters": 2592570,
+      "size_mb": 5.454426,
+      "latency_ms": 9.76492799964035,
+      "fps": 102.40730910016242,
+      "batch_latency_ms_p50": 9.497049992205575,
+      "batch_latency_ms_p95": 11.195090020191856
+    },
+    "YOLO11s ST": {
+      "architecture": "yolo",
+      "checkpoint": "results\\E3\\yolo11s_st_seed1\\weights\\best.pt",
+      "sha256": "c5e9f0729d3579a67feca652549cd325a9170baa5497450cbe9a09313900a04d",
+      "parameters": 9433210,
+      "size_mb": 19.164634,
+      "latency_ms": 10.08390799863264,
+      "fps": 99.16790198161252,
+      "batch_latency_ms_p50": 9.83200001064688,
+      "batch_latency_ms_p95": 11.486644981778225
+    },
+    "YOLO11s COCO": {
+      "architecture": "yolo",
+      "checkpoint": "yolo11s.pt",
+      "sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+      "parameters": 9458752,
+      "size_mb": 19.313732,
+      "latency_ms": 10.18792600109009,
+      "fps": 98.15540473036432,
+      "batch_latency_ms_p50": 9.993649990065023,
+      "batch_latency_ms_p95": 11.49604999955045
+    }
+  }
+}

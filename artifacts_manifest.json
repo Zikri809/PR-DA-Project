@@ -132,6 +132,54 @@
     "E3/yolo11s_st_seed2/weights/last.pt": {
       "bytes": 19164634,
       "sha256": "6e1e42008fa05cbfb535aee1dda180c870c8e2d051856ed965a1fc5df6691520"
+    },
+    "E4/yolo11n_seed0/test/predictions.json": {
+      "bytes": 8325967,
+      "sha256": "f7444558d61c1247d81190f29ab972a2d80f2616b2b4db708817305595f1ded9"
+    },
+    "E4/yolo11n_seed0/test_ST/predictions.json": {
+      "bytes": 8325967,
+      "sha256": "f7444558d61c1247d81190f29ab972a2d80f2616b2b4db708817305595f1ded9"
+    },
+    "E4/yolo11n_seed0/weights/best.pt": {
+      "bytes": 5454426,
+      "sha256": "67f25eecc7b1ee34a2872e5e18d5f5428dff38ff9201ae7a347c46c29deb853e"
+    },
+    "E4/yolo11n_seed0/weights/last.pt": {
+      "bytes": 5454426,
+      "sha256": "d6cc5058d1c8e208aaecd766d8811f1b3a7a947c35dfbb21824e3fe5c9a4cfdc"
+    },
+    "E4/yolo11n_seed1/test/predictions.json": {
+      "bytes": 8510669,
+      "sha256": "a56419599b91b4395d04d7f3ba8f0038179f239897c68a0769192335103d3d25"
+    },
+    "E4/yolo11n_seed1/test_ST/predictions.json": {
+      "bytes": 8510669,
+      "sha256": "a56419599b91b4395d04d7f3ba8f0038179f239897c68a0769192335103d3d25"
+    },
+    "E4/yolo11n_seed1/weights/best.pt": {
+      "bytes": 5454426,
+      "sha256": "53fab4d3a9b834b4925ae173578ce5706c9de1830745a0fc1720e3abdc4197bc"
+    },
+    "E4/yolo11n_seed1/weights/last.pt": {
+      "bytes": 5454426,
+      "sha256": "a9f8d952af7920f79ee634b8835d23952fba326a2097f9bae838334d0ad77f08"
+    },
+    "E4/yolo11n_seed2/test/predictions.json": {
+      "bytes": 9666136,
+      "sha256": "db30c58063cca76a469f580396da902c75b9c0c4431365b6b36c4a3716478b90"
+    },
+    "E4/yolo11n_seed2/test_ST/predictions.json": {
+      "bytes": 9666136,
+      "sha256": "db30c58063cca76a469f580396da902c75b9c0c4431365b6b36c4a3716478b90"
+    },
+    "E4/yolo11n_seed2/weights/best.pt": {
+      "bytes": 5454426,
+      "sha256": "278e7b3c68ecdc0f7ee4da865a92cce0761e2075706e2d13341c778dff7da5cb"
+    },
+    "E4/yolo11n_seed2/weights/last.pt": {
+      "bytes": 5454426,
+      "sha256": "c310782423ae92c15b20671301c6053f097ffab19f8de09829803531212c63f6"
     }
   }
 }
