@@ -168,7 +168,7 @@ The report uses these measures:
 
 ## 9. Error analysis
 
-`src/analysis/error_analysis.py` applies one confidence and IoU threshold to the saved test predictions of the E1 models. It gives results per class, per object size and per scene density, a class confusion table, and images of false positives and false negatives. Its matching ignores the class, so that it can count confusions between classes. Its precision and recall are therefore not the scores of section 7. The report quotes `metrics.json` for scores.
+`src/analysis/error_analysis.py` applies the operating point of section 7 (confidence 0.25, IoU 0.5) to the saved test predictions of the E1 models. It matches boxes per class as COCOeval does, so its TP, FP and FN equal `operating_point` in `metrics.json` (the script checks this). It then gives every false positive and every missed box one error type (class, duplicate, localisation, class and localisation, background), following TIDE's definitions. It reports results per class, per object size, per scene density and per frame condition, a class confusion table, galleries of false positives and false negatives, and the mean and SD over seeds. `src/analysis/background_audit.py` checks by eye a fixed random sample of background false positives for missing labels. Results and details: `docs/ERROR_ANALYSIS.md`.
 
 ## 10. Application
 
