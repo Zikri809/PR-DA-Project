@@ -1,0 +1,93 @@
+{
+  "mAP50": 0.7653622206701036,
+  "mAP50_95": 0.6208029084392666,
+  "per_class": {
+    "car": {
+      "AP50": 0.9182459379262635,
+      "AP50_95": 0.8036321496514691,
+      "gt_boxes": 919
+    },
+    "bus": {
+      "AP50": 0.6525675514291058,
+      "AP50_95": 0.5200218761110017,
+      "gt_boxes": 106
+    },
+    "truck": {
+      "AP50": 0.8219193899922281,
+      "AP50_95": 0.6533810424393843,
+      "gt_boxes": 404
+    },
+    "motorcycle": {
+      "AP50": 0.893692400174684,
+      "AP50_95": 0.6838557948333571,
+      "gt_boxes": 2214
+    },
+    "bicycle": {
+      "AP50": 0.5403858238282365,
+      "AP50_95": 0.44312367916112094,
+      "gt_boxes": 66
+    }
+  },
+  "precision": 0.7797066014669927,
+  "recall": 0.8598004853060124,
+  "f1": 0.8177971534812156,
+  "operating_point": {
+    "confidence": 0.25,
+    "iou": 0.5,
+    "tp": 3189,
+    "fp": 901,
+    "fn": 520
+  },
+  "AP_small": 0.34082151324524224,
+  "AP_medium": 0.4857818091927907,
+  "AP_large": 0.7058926614461041,
+  "gt_boxes_by_size": {
+    "small": 159,
+    "medium": 1801,
+    "large": 1749
+  },
+  "weights": "results/E1/yolo11s_seed2/weights/best.pt",
+  "mapping": {
+    "car": [
+      "car",
+      [
+        "Hatchback",
+        "Sedan",
+        "SUV",
+        "MUV"
+      ]
+    ],
+    "bus": [
+      "bus",
+      [
+        "Bus",
+        "Mini-bus"
+      ]
+    ],
+    "truck": [
+      "truck",
+      [
+        "Truck",
+        "LCV"
+      ]
+    ],
+    "motorcycle": [
+      "motorcycle",
+      [
+        "Two-wheeler"
+      ]
+    ],
+    "bicycle": [
+      "bicycle",
+      [
+        "Bicycle"
+      ]
+    ]
+  },
+  "ignored": [
+    "Three-wheeler",
+    "Tempo-traveller",
+    "Van",
+    "Others"
+  ]
+}
