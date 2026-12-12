@@ -3,8 +3,8 @@
     python src/make_demo_video.py
     python src/make_demo_video.py --frames 20 --fps 2 --out demo/test_clip.mp4
 
-UVH-26 has single frames, not videos, so the clip strings test frames together to
-show the app's video path. It prints the most crowded test images (by MV boxes),
+UVH-26 has single frames, not videos, so the clip strings test frames, spread over the
+test split, together to show the app's video path. It prints the most crowded test images (by MV boxes),
 which show counting and overlap best. Needs the converted data in data/uvh26/.
 """
 import argparse
@@ -37,10 +37,14 @@ def main() -> None:
     for image in ranked[:args.top]:
         print(f"  {boxes(image):3d}  {image.relative_to(ROOT)}")
 
-    out = (ROOT / args.out) if not args.out.is_absolute() else args.out
+    out = args.out if args.out.is_absolute() else ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
+    # Spread the frames over the whole sorted test list, so the clip is not one camera view.
+    step = max(1, len(images) // args.frames)
+    frames_used = images[::step][:args.frames]
     writer = None
-    for image in images[:args.frames]:
+    written = 0
+    for image in frames_used:
         frame = cv2.imread(str(image))
         if frame is None:
             continue
@@ -48,10 +52,12 @@ def main() -> None:
         if writer is None:
             writer = cv2.VideoWriter(str(out), cv2.VideoWriter_fourcc(*"mp4v"), args.fps, (1280, 720))
         writer.write(frame)
+        written += 1
     if writer is None:
         ap.exit(1, "No readable test frames.\n")
     writer.release()
-    print(f"Clip with {min(args.frames, len(images))} test frames at {args.fps} fps: {out.relative_to(ROOT)}")
+    shown = out.relative_to(ROOT) if out.is_relative_to(ROOT) else out
+    print(f"Clip with {written} test frames at {args.fps} fps: {shown}")
 
 
 if __name__ == "__main__":
