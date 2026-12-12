@@ -46,6 +46,13 @@
       "results/stats/summary.json"
     ]
   },
+  "figure_05_e1_confusion.png": {
+    "caption": "Figure 5. E1 confusion matrices for the indicated runs",
+    "sources": [
+      "results/E1/yolo11s_seed0/test/confusion_matrix.png",
+      "results/E1/rtdetr-l_seed0/test/confusion_matrix.png"
+    ]
+  },
   "figure_06_accuracy_fps.png": {
     "caption": "Figure 6. Held-out accuracy and throughput on the reference machine",
     "sources": [

@@ -90,11 +90,12 @@ Table M3. Training machines (source: `env.json` in each run folder).
 
 | Runs | GPU | Driver | CUDA | PyTorch | Ultralytics | Python | OS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 RT-DETR-l (seeds 0 to 2), E1 YOLO11s (seed 2) and E3 YOLO11s ST (seeds 1 and 2) | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
+| E1 RT-DETR-l (seeds 0 to 2), E1 YOLO11s (seed 2), E3 YOLO11s ST (seeds 1 and 2) and E4 YOLO11n (seeds 0 to 2) | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
 | E1 YOLO11s (seeds 0 and 1) and E3 YOLO11s ST (seed 0) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
-| E4 YOLO11n, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), a second laptop | 581.86 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.8 | Windows 11 |
 
-The seeds of E1 YOLO11s and of E3 were trained on two laptops. All other training settings are the same in their `args.yaml` files. The seed spread of these models can therefore include a small effect of the machine. In E3, the MV and ST runs of seeds 0 and 2 share a machine, and those of seed 1 do not. E2 needs no training. The fine-tuned models and the COCO weights were scored on the first laptop in Table M3, and the COCO scores were identical to those from the second RTX 4050 laptop.
+The seeds of E1 YOLO11s and of E3 were trained on two laptops. All other training settings are the same in their `args.yaml` files. The seed spread of these models can therefore include a small effect of the machine. In E3, the MV and ST runs of seeds 0 and 2 share a machine, and those of seed 1 do not. E2 needs no training. The fine-tuned models and the COCO weights were scored on the first laptop in Table M3, and the COCO scores were identical to those from another group member's RTX 4050 laptop.
+
+E4 was trained twice with the same config, split and seeds. The report uses the runs on the first laptop in Table M3, because the weights and predictions of the first set were not available for the benchmark and the statistics. The first set ran on the other RTX 4050 laptop (driver 581.86, Python 3.14.8) and is kept in `results/E4_first_run/`. The two sets agree closely. The Ultralytics validator gives mAP@0.5:0.95 of 0.397 ± 0.003 for the first set and 0.400 ± 0.005 for the second set.
 
 ## 6. Experiments
 
@@ -159,6 +160,7 @@ The report uses these measures:
 - **Precision, recall and F1** at one operating point: confidence 0.25 and IoU 0.5. They count every box of every class together (micro average), using COCO matching (pycocotools). The same threshold is the default of the Gradio app. `metrics.json` also stores Ultralytics' class-averaged precision, recall and F1 at the confidence with the best F1 (keys `ultralytics_*`). The report does not use those keys, because their threshold changes from model to model.
 - **AP per class**, from the Ultralytics validator, with the number of test boxes of each class next to it, because some classes have very few test boxes.
 - **AP by object size**, from pycocotools with the COCO limits: small below 32² px, medium from 32² to 96² px, large from 96² px. The box area is width × height in pixels on the 1280x720 images, not on the 640 px model input.
+- **Confusion matrix**, from the Ultralytics validator at confidence 0.25, for seed 0 of each E1 model. It matches boxes at IoU 0.45 without regard to class, and each box is used once. Every prediction that is left over counts as background, including duplicates and poorly placed boxes. Its background counts are therefore higher than those of the error analysis (section 9), and the two must not be compared.
 
 ## 8. Statistical analysis and speed
 
@@ -166,7 +168,7 @@ The report uses these measures:
 
 **Confidence intervals.** `src/stats.py` gives intervals for mAP@0.5 and mAP@0.5:0.95, computed as in section 7. It draws 1,000 bootstrap samples of the test set with seed 42. Each draw takes whole camera-view groups with replacement, because the images of one view are not independent. The draws are paired: every model is scored on the same draw, so the interval of a difference between two models comes from the same images. The 95% interval runs from the 2.5th to the 97.5th percentile. It covers the variation from the test images for the trained checkpoints, not the variation from training again. The seed standard deviation shows that second source.
 
-**Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Zikri809's laptop with an RTX 4050, the first row of Table M3). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image.
+**Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Zikri809's laptop with an RTX 4050, the first row of Table M3). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image. One checkpoint stands for each configuration, because the seeds share one architecture. It is seed 0, except for YOLO11s ST, which uses seed 1. The report uses the first complete run. Two repeat runs on the same day gave a mean latency within 3% of it for every model.
 
 ## 9. Error analysis
 
@@ -189,10 +191,10 @@ The report uses these measures:
 These must be done before the text goes into the Google Doc:
 
 1. **YOLO11s machine.** Done. Table M3 matches the `env.json` of every E1 and E3 run. The YOLO11s `args.yaml` files differ from the RT-DETR-l ones only in the model, the learning rate, the path keys and, for seed 1, `resume`.
-2. **E2 and E4.** The fine-tuned E2 scores are done (`results/E2/finetuned_yolo11s_seed{0,1,2}/test/metrics.json`). `src/stats.py` for E4 still needs the YOLO11n predictions.
-3. **Speed.** The reference machine is Zikri809's RTX 4050 laptop. The benchmark has not run yet. It needs the E4 YOLO11n weights, because all models must run together.
+2. **E2 and E4.** Done. The E2 scores are in `results/E2/` and the E4 runs are in `results/E4/`.
+3. **Speed.** Done. The results are in `results/benchmark/summary.json`.
 4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Cite [D2], which is below. Its title, authors, venue and pages were checked against the Crossref record of its DOI. Someone in the group should still open the paper. The AP over IoU 0.50:0.95 and the size limits may be defined on the COCO evaluation page or in pycocotools and not in the 2014 paper. If so, Equations 5 and 6 need another source.
-5. **Which mAP to quote.** Done for E1, E2 and E3. Quote the `src/stats.py` values in `results/report/`, not the Ultralytics validator values in `metrics.json`. For E1 RT-DETR-l, the report value of mAP@0.5:0.95 is 51.74 ± 0.95% and the validator value is 0.518 ± 0.010.
+5. **Which mAP to quote.** Done for all experiments. Quote the `src/stats.py` values in `results/report/`, not the Ultralytics validator values in `metrics.json`. For E1 RT-DETR-l, the report value of mAP@0.5:0.95 is 51.74 ± 0.95% and the validator value is 0.518 ± 0.010.
 6. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
 
 ## References used here
