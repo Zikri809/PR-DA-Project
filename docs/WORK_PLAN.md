@@ -48,8 +48,8 @@ All runs use the same frozen split, image size 640, the same epoch budget, the s
 Metrics: mAP@0.5, mAP@0.5:0.95, precision, recall, F1, per-class AP, confusion matrix, and AP for small/medium/large objects. Efficiency: parameters, model size (MB), latency/FPS. Report **mean ± std over seeds**. If a model gets fewer than 3 seeds because of time, say so in the report.
 
 Fairness rules:
-- Each experiment's seeds run on the same machine.
-- **All speed measurements run on one reference machine** (Qee110's) with the same batch size and image size, because the three GPUs differ.
+- Each experiment's seeds run on the same machine. Exception: E1 YOLO11s seed 2 and E3 ST seeds 1 and 2 ran on Zikri809's laptop, not on Qee110's. The Methodology states this.
+- **All speed measurements run on one reference machine** (Zikri809's RTX 4050 laptop, changed from Qee110's on 12 Dec) with the same batch size and image size, because the three GPUs differ.
 - Record GPU, driver, CUDA, torch and ultralytics versions for every run.
 - Measure the first epoch's time on day 1; if the full plan doesn't fit by 11 Dec, reduce the subset size for **all** runs equally, not per model.
 
@@ -60,7 +60,7 @@ Each member gets the same kinds of work, so nobody only writes and nobody only c
 | Share | Zikri809 | wan4qil | Qee110 | Naszrul-NZL |
 |---|---|---|---|---|
 | **Code module** (own folder, own PR) | `src/train.py`, `src/evaluate.py`, `configs/` | `src/data/` (download, convert, split, leakage check, data analysis) | `src/benchmark.py`, `src/stats.py`, `src/make_tables.py` | `app.py` (Gradio) + README run steps |
-| **Experiment / analysis** | E1: RT-DETR-l, 3 seeds | EA: error analysis (CPU) | E1: YOLO11s, E3: MV vs ST (3 seeds each); speed benchmark for all models | E2: COCO vs fine-tuned; E4: YOLO11n, 3 seeds |
+| **Experiment / analysis** | E1: RT-DETR-l, 3 seeds, and YOLO11s seed 2. E3: ST seeds 1 and 2. E2: fine-tuned scores. Speed benchmark and statistics runs | EA: error analysis (CPU) | E1: YOLO11s seeds 0 and 1. E3: ST seed 0. Checks every generated table and figure | E2: COCO baseline. E4: YOLO11n, 3 seeds |
 | **Report sections** (about 1/4 each) | Abstract; Methodology (pipeline, implementation, experimental setup); Conclusion | Methodology: Dataset (source, subset, split, leakage); Discussion: error patterns and limitations | Experimental Results (all tables and plots); Discussion: trade-offs | Introduction (problem, case study, measurable objectives); Literature Review write-up and gap |
 | **Literature (3–4 checked papers each)** | Transformer detectors (DETR, RT-DETR) | Traffic datasets and mixed-traffic studies (UVH-26, Indian/Asian traffic) | YOLO family for vehicle detection | Traffic surveillance systems; merges everyone's papers into the comparison table |
 | **Report finishing job** | Overall JICT formatting and consistency | IEEE reference list (checks every citation) | Figure and table numbering and captions, each linked to its `results/` file | Proofreading of the whole document |
@@ -92,7 +92,7 @@ If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence in
 ### Qee110
 - [ ] **6–7 Dec:** Write `docs/EXPERIMENTS.md` from section 3; one-epoch smoke test on your GPU and collect the other two machines' timings, then agree the epoch budget and subset size with the group.
 - [ ] **8–11 Dec:** E1 YOLO11s and E3 (MV vs ST labels), 3 seeds each; export test predictions.
-- [ ] **11–12 Dec:** `src/benchmark.py`: speed for **all** models on your machine (the reference machine). `src/stats.py`: mean ± std across seeds plus bootstrap confidence intervals over test images. `src/make_tables.py`: builds every report table and plot (comparison table, PR curves, confusion matrices, accuracy-vs-FPS) from `results/`.
+- [ ] **11–12 Dec:** `src/benchmark.py`: speed for **all** models (Zikri809 runs it on the reference machine). `src/stats.py`: mean ± std across seeds plus bootstrap confidence intervals over test images. `src/make_tables.py`: builds every report table and plot (comparison table, PR curves, confusion matrices, accuracy-vs-FPS) from `results/`.
 - [ ] **Literature:** 3–4 papers on YOLO models for vehicle detection.
 - [ ] **Report:** Experimental Results; Discussion of the accuracy/speed/size trade-offs. Number and caption every figure and table, each linked to its `results/` file.
 
