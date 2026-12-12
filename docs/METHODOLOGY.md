@@ -82,7 +82,7 @@ Three settings need a reason:
 
 **Determinism.** `src/train.py` seeds Python, NumPy and PyTorch and passes `deterministic=True` to Ultralytics. Ultralytics only warns when an operation is not deterministic, and the `grid_sample` operation in RT-DETR is one of them. Runs with the same seed can therefore differ a little. The three seeds show this variation.
 
-Table M3 gives the machines. Both have the same pinned stack from `requirements.txt`.
+Table M3 gives the machines. All have the same pinned stack from `requirements.txt`.
 
 Table M3. Training machines (source: `env.json` in each run folder).
 
@@ -90,7 +90,7 @@ Table M3. Training machines (source: `env.json` in each run folder).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | E1 RT-DETR-l, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
 | E1 YOLO11s and E3 YOLO11s ST (provisional, see Open items) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
-| E2 and E4 | No results in the repository yet | | | | | | |
+| E2 and E4 YOLO11n, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), a second laptop | 581.86 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.8 | Windows 11 |
 
 ## 6. Experiments
 
@@ -185,7 +185,7 @@ The report uses these measures:
 These must be done before the text goes into the Google Doc:
 
 1. **YOLO11s machine.** The YOLO11s row of Table M3 comes from `results/E1/yolo11s_seed0/env.json` on the unmerged branch `codex/qee110-assigned-issues`. Check it again when Qee110's results are merged, and check that the YOLO11s `args.yaml` still differs from RT-DETR-l only in the model and the learning rate.
-2. **E2 and E4.** Add their machine to Table M3 when Naszrul-NZL's runs finish.
+2. **E2 and E4.** Done: their machine is in Table M3 (`results/E4/yolo11n_seed0/env.json`). The E2 fine-tuned scores still need the E1 YOLO11s checkpoints.
 3. **Speed.** Section 8 describes `src/benchmark.py`. The benchmark has not run yet. Confirm the reference machine when it runs.
 4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Add an IEEE reference for COCO after someone in the group has opened the paper.
 5. **Which mAP to quote.** The E1 RT-DETR-l values posted on issue #3 (mAP@0.5:0.95 0.518 ± 0.010) are the Ultralytics validator values from `metrics.json`. The report tables use the pycocotools values from `src/stats.py` (section 7), which can differ a little. Quote the `src/stats.py` values in the report.

@@ -1,0 +1,12 @@
+batch: 4
+config: configs\E4\yolo11n.yaml
+data: data/uvh26/yolo_MV/data.yaml
+epochs: 50
+exp: E4
+imgsz: 640
+lr0: 0.001
+model: yolo11n.pt
+optimizer: AdamW
+seed: 2
+warmup_bias_lr: 0.0
+workers: 4
