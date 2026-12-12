@@ -136,16 +136,15 @@ The FP gallery shows that many high-confidence background false positives are ve
 
 | Verdict | Count | Share (95% Wilson interval) |
 |---|---:|---:|
-| Whole vehicle with no box (`unlabelled`) | 27 | 45% (33 to 58%) |
-| Vehicle cut by the frame edge or mostly hidden (`partial`) | 20 | 33% (23 to 46%) |
-| Part of a vehicle that has a box (`inside_gt`) | 2 | 3% (1 to 11%) |
-| Not a vehicle (`not_vehicle`) | 6 | 10% (5 to 20%) |
-| Cannot tell (`unclear`) | 5 | 8% (4 to 18%) |
+| Whole vehicle with no box (`unlabelled`) | 20 | 33% (23% to 46%) |
+| Vehicle cut by the frame edge or mostly hidden (`partial`) | 26 | 43% (32% to 56%) |
+| Part of a vehicle that has a box (`inside_gt`) | 2 | 3% (1% to 11%) |
+| Not a vehicle (`not_vehicle`) | 8 | 13% (7% to 24%) |
+| Cannot tell (`unclear`) | 4 | 7% (3% to 16%) |
 
-- **Most of the sample are real vehicles.** In this sample, about four in five "background" false positives are vehicles the model found but the MV labels do not contain. Many are parked two-wheelers and vehicles at the image border.
-- **Precision is probably underestimated.** Precision at this operating point is likely an underestimate for every model scored on these labels.
-- **The model comparison is still fair.** Both models are scored on the same labels, so a comparison between them is still fair, but the absolute precision values should be reported with this caveat.
-- **Verdicts need a second check.** The verdicts were made by one person, and some are judgement calls (`partial` against `unlabelled`). A second group member should re-check them against the sheet before the report quotes them. The verdicts are in `background_audit.csv`.
+- **46 of 60 predictions show vehicles without a matching annotation.** The sample includes 20 whole vehicles and 26 cut-off or mostly hidden vehicles.
+- **Missing labels can lower measured precision.** Both detectors were scored against the same majority-vote annotations. The audit used YOLO11s seed 0 and does not quantify the size of this effect for either detector.
+- **Second review.** Qee110 rechecked all 60 crops against `background_audit_sheet.jpg` and revised nine verdicts. Samples 4, 27, 38, 43, 58 and 59 show clipped or mostly hidden vehicles. Samples 8 and 33 show pedestrians. The object in sample 22 is too blurred and obscured to identify confidently.
 
 ### Galleries
 
@@ -169,5 +168,5 @@ Things visible in the galleries:
 ## Still to do
 
 - [ ] Add RT-DETR-l seeds 0 to 2 when the predictions are on Drive, and compare the two models.
-- [ ] Second person to re-check `background_audit.csv`.
+- [x] Qee110 rechecked all 60 verdicts in `background_audit.csv`.
 - [ ] Write the Discussion section (error patterns and limitations) of the report from this page.
