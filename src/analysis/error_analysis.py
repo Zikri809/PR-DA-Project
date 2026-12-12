@@ -12,8 +12,9 @@ operating point of src/evaluate.py). The analysis has two steps:
    prediction takes the unmatched ground-truth box of its class with the highest
    IoU). TP, FP and FN therefore equal `operating_point` in test/metrics.json;
    the script checks this when a metrics.json sits next to the predictions file.
-2. Each unmatched prediction gets one error type, in the order of TIDE (Bolya et
-   al., ECCV 2020), without TIDE's weighting by AP:
+2. Each unmatched prediction gets one error type, following the definitions of
+   TIDE (Bolya et al., ECCV 2020), without TIDE's weighting by AP. The checks run
+   in the order below, while TIDE checks localisation first:
    class (IoU >= 0.5 with a box of another class), duplicate (IoU >= 0.5 with a
    box of its class that a higher-scoring prediction already took), localisation
    (0.1 <= IoU < 0.5 with a box of its class), class and localisation
@@ -521,7 +522,7 @@ def plot(output: Path, groups: dict[str, list[str]]) -> None:
         axes[0].set_title("False positives by type", loc="left", fontsize=10)
         axes[1].set_title("Missed boxes by type", loc="left", fontsize=10)
         if len(names) > 1:
-            axes[0].legend(frameon=False, loc="lower right")
+            axes[0].legend(frameon=False, loc="center right")
         fig.tight_layout()
         fig.savefig(output / "aggregate" / "error_types.png", dpi=150)
         plt.close(fig)

@@ -90,9 +90,11 @@ Table M3. Training machines (source: `env.json` in each run folder).
 
 | Runs | GPU | Driver | CUDA | PyTorch | Ultralytics | Python | OS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| E1 RT-DETR-l, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
+| E1 RT-DETR-l (seeds 0 to 2), E1 YOLO11s (seed 2) and E3 YOLO11s ST (seeds 1 and 2) | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB) | 621.14 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.13.2 | Windows 11 |
 | E1 YOLO11s (seeds 0 and 1) and E3 YOLO11s ST (seed 0) | NVIDIA GeForce RTX 2050 | 610.62 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.6 | Windows 11 |
-| E2 and E4 YOLO11n, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), a second laptop | 581.86 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.8 | Windows 11 |
+| E4 YOLO11n, seeds 0 to 2 | NVIDIA GeForce RTX 4050 Laptop GPU (6 GB), a second laptop | 581.86 | 12.6 | 2.14.0+cu126 | 8.4.163 | 3.14.8 | Windows 11 |
+
+The seeds of E1 YOLO11s and of E3 were trained on two laptops. All other training settings are the same in their `args.yaml` files. The seed spread of these models can therefore include a small effect of the machine. In E3, the MV and ST runs of seeds 0 and 2 share a machine, and those of seed 1 do not. E2 needs no training. The fine-tuned models and the COCO weights were scored on the first laptop in Table M3, and the COCO scores were identical to those from the second RTX 4050 laptop.
 
 ## 6. Experiments
 
@@ -164,11 +166,11 @@ The report uses these measures:
 
 **Confidence intervals.** `src/stats.py` gives intervals for mAP@0.5 and mAP@0.5:0.95, computed as in section 7. It draws 1,000 bootstrap samples of the test set with seed 42. Each draw takes whole camera-view groups with replacement, because the images of one view are not independent. The draws are paired: every model is scored on the same draw, so the interval of a difference between two models comes from the same images. The 95% interval runs from the 2.5th to the 97.5th percentile. It covers the variation from the test images for the trained checkpoints, not the variation from training again. The seed standard deviation shows that second source.
 
-**Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Qee110's RTX 2050). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image.
+**Speed.** `src/benchmark.py` measures every model in one run on one reference machine (Zikri809's laptop with an RTX 4050, the first row of Table M3). It takes 100 test images spaced evenly through the sorted test list and decodes them before timing. It runs 10 warm-up batches, then times each batch with synchronised wall-clock time at batch size 1, 640 px, FP32, confidence 0.25 and at most 300 detections. The time covers preprocessing, inference and postprocessing (NMS for YOLO). The script records the mean latency per image, FPS, the 50th and 95th percentile batch latency, the parameter count, the checkpoint size in decimal MB and a SHA-256 hash of each checkpoint and image.
 
 ## 9. Error analysis
 
-`src/analysis/error_analysis.py` applies the operating point of section 7 (confidence 0.25, IoU 0.5) to the saved test predictions of the E1 models. It matches boxes per class as COCOeval does, so its TP, FP and FN equal `operating_point` in `metrics.json` (the script checks this). It then gives every false positive and every missed box one error type (class, duplicate, localisation, class and localisation, background), following TIDE's definitions. It reports results per class, per object size, per scene density and per frame condition, a class confusion table, galleries of false positives and false negatives, and the mean and SD over seeds. `src/analysis/background_audit.py` checks by eye a fixed random sample of background false positives for missing labels. Results and details: `docs/ERROR_ANALYSIS.md`.
+`src/analysis/error_analysis.py` applies the operating point of section 7 (confidence 0.25, IoU 0.5) to the saved test predictions of the E1 models. It matches boxes per class as COCOeval does, so its TP, FP and FN equal `operating_point` in `metrics.json` (the script checks this). It then gives each false positive one error type (class, duplicate, localisation, class and localisation, or background) and each missed box one type (class, localisation or missed). The types follow TIDE's definitions, but the script checks class and duplicate before localisation. It reports results per class, per object size, per scene density and per frame condition, a class confusion table, galleries of false positives and false negatives, and the mean and SD over seeds. `src/analysis/background_audit.py` draws a fixed random sample of background false positives, which a person checks by eye for missing labels. Results and details: `docs/ERROR_ANALYSIS.md`.
 
 ## 10. Application
 
@@ -186,11 +188,11 @@ The report uses these measures:
 
 These must be done before the text goes into the Google Doc:
 
-1. **YOLO11s machine.** Done for seeds 0 and 1. The Table M3 row matches `results/E1/yolo11s_seed{0,1}/env.json` and `results/E3/yolo11s_st_seed0/env.json`. The YOLO11s `args.yaml` differs from the RT-DETR-l one only in the model, the learning rate, the path keys and, for seed 1, `resume`. Check seed 2 when Qee110 adds it, because the E1 YOLO11s seed 2 run is not in `results/` yet.
-2. **E2 and E4.** Done: their machine is in Table M3 (`results/E4/yolo11n_seed0/env.json`). The E2 fine-tuned scores still need the E1 YOLO11s checkpoints.
-3. **Speed.** Section 8 describes `src/benchmark.py`. The benchmark has not run yet. Confirm the reference machine when it runs.
+1. **YOLO11s machine.** Done. Table M3 matches the `env.json` of every E1 and E3 run. The YOLO11s `args.yaml` files differ from the RT-DETR-l ones only in the model, the learning rate, the path keys and, for seed 1, `resume`.
+2. **E2 and E4.** The fine-tuned E2 scores are done (`results/E2/finetuned_yolo11s_seed{0,1,2}/test/metrics.json`). `src/stats.py` for E4 still needs the YOLO11n predictions.
+3. **Speed.** The reference machine is Zikri809's RTX 4050 laptop. The benchmark has not run yet. It needs the E4 YOLO11n weights, because all models must run together.
 4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Cite [D2], which is below. Its title, authors, venue and pages were checked against the Crossref record of its DOI. Someone in the group should still open the paper. The AP over IoU 0.50:0.95 and the size limits may be defined on the COCO evaluation page or in pycocotools and not in the 2014 paper. If so, Equations 5 and 6 need another source.
-5. **Which mAP to quote.** The E1 RT-DETR-l values posted on issue #3 (mAP@0.5:0.95 0.518 ± 0.010) are the Ultralytics validator values from `metrics.json`. The report tables use the pycocotools values from `src/stats.py` (section 7), which can differ a little. Quote the `src/stats.py` values in the report.
+5. **Which mAP to quote.** Done for E1, E2 and E3. Quote the `src/stats.py` values in `results/report/`, not the Ultralytics validator values in `metrics.json`. For E1 RT-DETR-l, the report value of mAP@0.5:0.95 is 51.74 ± 0.95% and the validator value is 0.518 ± 0.010.
 6. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
 
 ## References used here

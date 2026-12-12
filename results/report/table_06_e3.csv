@@ -1,0 +1,3 @@
+Configuration,Seeds,AP50 (%),AP50_95 (%),precision (%),recall (%),f1 (%),AP_small (%),AP_medium (%),AP_large (%),AP50 95% CI,AP50_95 95% CI,AP50_95 delta vs baseline (pp),Delta 95% CI (pp),Latency (ms/image),FPS,Parameters,Checkpoint MB,Small boxes,Medium boxes,Large boxes
+YOLO11s MV,3,54.12 ± 0.62,44.91 ± 0.62,65.84 ± 0.29,80.87 ± 0.10,72.58 ± 0.14,41.64 ± 4.08,35.66 ± 0.66,51.88 ± 1.25,"[52.17, 58.08]","[43.24, 48.46]",,,,,,,184,2206,2134
+YOLO11s ST,3,54.39 ± 0.72,45.36 ± 0.74,66.22 ± 0.43,80.40 ± 0.28,72.62 ± 0.15,42.02 ± 4.78,34.95 ± 0.18,52.55 ± 1.11,"[52.18, 58.27]","[43.30, 49.01]",+0.45,"[-1.18, 1.70]",,,,,184,2206,2134
