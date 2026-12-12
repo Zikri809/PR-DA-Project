@@ -26,7 +26,7 @@ Read before making decisions:
 1. Never invent results, metrics, citations, or dataset facts. Every number in code, docs, or the report must come from an actual run or a real source. If something is unknown, say so.
 2. Do not overwrite or delete another contributor's work without asking. Prefer small, focused changes.
 3. Keep experiments reproducible: scripts/configs in the repo, outputs saved under a clearly named results folder, no manual-only steps.
-4. Do not commit large files (datasets, model weights, videos) or secrets. Put them in `.gitignore` and document how to obtain them.
+4. Do not commit large files (datasets, model weights, videos) or secrets. Put them in `.gitignore` and document how to obtain them. Weights and `predictions.json` go to the shared Drive folder (https://drive.google.com/drive/folders/1wLTKSmEwN_wyyzJ-PkJ10Bh3mNwq9_nX) with the same layout as `results/`. Upload a finished run, then run `python src/check_artifacts.py --update <run>` and commit `artifacts_manifest.json`. See `docs/README.md`.
 5. Add dependencies to a single pinned requirements file; do not install ad hoc without recording it.
 6. Verify before claiming done: run the code, check the Gradio app launches, and report failures honestly.
 7. Reports: follow `docs/JICT_Report_Template.md` formatting; the brief requires IEEE references (the template shows APA, so IEEE wins for this course).

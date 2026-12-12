@@ -1,0 +1,41 @@
+{
+  "drive_folder": "https://drive.google.com/drive/folders/1wLTKSmEwN_wyyzJ-PkJ10Bh3mNwq9_nX",
+  "files": {
+    "E1/rtdetr-l_seed0/test/predictions.json": {
+      "bytes": 15279471,
+      "sha256": "cd54c13483076a127461c2395e822f0bfdd3a5eb7edcc809129e3be10304a870"
+    },
+    "E1/rtdetr-l_seed0/weights/best.pt": {
+      "bytes": 66271933,
+      "sha256": "f0a723cd55be9943414b43facb6a8e48aa73789efefe8e95647b7eaa7aab4a2b"
+    },
+    "E1/rtdetr-l_seed0/weights/last.pt": {
+      "bytes": 66271933,
+      "sha256": "455c766456031ffe0f952cceb5517175f110a3869665f3c901a97c58664fda72"
+    },
+    "E1/rtdetr-l_seed1/test/predictions.json": {
+      "bytes": 15321383,
+      "sha256": "1152af38c5ff9972242dc143d0e68d950e35c55fe04d8336a1cb880350f9ffc3"
+    },
+    "E1/rtdetr-l_seed1/weights/best.pt": {
+      "bytes": 66271933,
+      "sha256": "f4a2f2bb011223b8f1daa8f40e19636e9cd4a70585211523343d6d8366605f1e"
+    },
+    "E1/rtdetr-l_seed1/weights/last.pt": {
+      "bytes": 66271933,
+      "sha256": "1faeee7bb2765f0465a90988908c32a8581694e9cb0239a3407ce6ed33e7cde6"
+    },
+    "E1/rtdetr-l_seed2/test/predictions.json": {
+      "bytes": 15280851,
+      "sha256": "f062214fbfa34467aa3a96e1cc5262260698ca9faeea9eb7cc80765b5eb39b8a"
+    },
+    "E1/rtdetr-l_seed2/weights/best.pt": {
+      "bytes": 66271933,
+      "sha256": "5af212d884c910ec0507f996e98cbe9c4b0364021733d9bc831191817abafc31"
+    },
+    "E1/rtdetr-l_seed2/weights/last.pt": {
+      "bytes": 66271933,
+      "sha256": "9e3d8970089954aa6bf75256a7c7a73e8f0f53fd19a939719775c136f192d012"
+    }
+  }
+}
