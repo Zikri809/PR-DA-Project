@@ -1,0 +1,12 @@
+# Provisional: epochs and batch are agreed by the group after the smoke test (issue #13).
+# Every run in E1-E4 must use the same values for imgsz, epochs and batch.
+exp: E3
+model: yolo11s.pt
+data: data/uvh26/yolo_ST/data.yaml
+imgsz: 640
+epochs: 50
+batch: 4  # RT-DETR-l exceeds 6 GB of GPU memory at 8 or 16, see docs/EXPERIMENTS.md
+workers: 4
+optimizer: AdamW
+lr0: 0.001
+warmup_bias_lr: 0.0
