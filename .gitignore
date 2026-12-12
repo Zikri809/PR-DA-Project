@@ -9,6 +9,7 @@ data/*
 *.avi
 *.mov
 runs/
+demo/
 # Run outputs stay local, except the small files that report numbers come from.
 # Share weights and predictions.json through Drive.
 results/**
