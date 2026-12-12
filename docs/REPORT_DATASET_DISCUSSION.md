@@ -91,6 +91,5 @@ The leakage control is approximate. UVH-26 gives no camera identifiers, so views
 
 ## Before it goes in
 
-- The error-analysis numbers for both models come from PR #58. Merge it, then merge `main` into this branch so that Figure 4 shows both models, before these sections go into the Google Doc.
 - References [18] to [21] have not been checked against the publisher pages yet, and [21] lacks pages and a DOI. Check them when the reference list is built (#11).
-- The leakage-audit verdicts need a second person before the report cites them. The label audit was re-checked by Qee110; its new counts are on PR #58, so this branch shows them only after PR #58 and `main` are merged in.
+- The leakage-audit verdicts need a second person before the report cites them.
