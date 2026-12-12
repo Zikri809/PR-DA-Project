@@ -43,7 +43,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--table-start", type=int, default=4)
-    parser.add_argument("--figure-start", type=int, default=3)
+    parser.add_argument("--figure-start", type=int, default=4)
     args = parser.parse_args()
     if min(args.table_start, args.figure_start) < 1:
         parser.error("Starting numbers must be positive")
@@ -59,9 +59,8 @@ def main() -> None:
         index[filename] = {"caption": caption, "sources": [path.as_posix() for path in sources]}
         return output / filename
 
-    t, f = args.table_start, args.figure_start
     e1 = stats["experiments"].get("E1")
-    for experiment in CAPTIONS:
+    for table_number, (experiment, caption) in enumerate(CAPTIONS.items(), args.table_start):
         if experiment not in stats["experiments"]:
             continue
         data = stats["experiments"][experiment]
@@ -82,17 +81,19 @@ def main() -> None:
                          "" if delta is None else ci_cell(delta["AP50_95"]),
                          *(speed.get(key, "") for key in ("latency_ms", "fps", "parameters", "size_mb")),
                          *(group.get("gt_boxes_by_size", {}).get(key, "") for key in ("small", "medium", "large"))])
-        path = exhibit(f"table_{t:02d}_{experiment.lower()}.csv", f"Table {t}. {CAPTIONS[experiment]}",
-                       stats_path, *([benchmark_path] if has_benchmark else []))
+        path = exhibit(f"table_{table_number:02d}_{experiment.lower()}.csv",
+                       f"Table {table_number}. {caption}", stats_path,
+                       *([benchmark_path] if has_benchmark else []))
         write_csv(path, rows)
-        t += 1
 
     if e1:
         rows = [["Configuration", "Class", "AP50 (%)", "AP50_95 (%)", "Seeds", "Test boxes"]]
         for label, group in e1["groups"].items():
             for category, ap in group["per_class_ultralytics"].items():
                 rows.append([label, category, metric_cell(ap["AP50"]), metric_cell(ap["AP50_95"]), ap["AP50"]["n"], ap.get("gt_boxes", "")])
-        path = exhibit(f"table_{t:02d}_e1_per_class.csv", f"Table {t}. E1 per-class AP from Ultralytics", stats_path)
+        table_number = args.table_start + len(CAPTIONS)
+        path = exhibit(f"table_{table_number:02d}_e1_per_class.csv",
+                       f"Table {table_number}. E1 per-class AP from Ultralytics", stats_path)
         write_csv(path, rows)
 
         fig, ax = plt.subplots(figsize=(6, 3.8), layout="constrained")
@@ -100,11 +101,11 @@ def main() -> None:
             ax.plot(stats["recall_grid"], group["pr50"], label=label)
         ax.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1.02))
         ax.legend(fontsize=9)
-        path = exhibit(f"figure_{f:02d}_e1_pr.png",
-                       f"Figure {f}. E1 macro precision–recall at IoU 0.50, averaged over seeds", stats_path)
+        figure_number = args.figure_start
+        path = exhibit(f"figure_{figure_number:02d}_e1_pr.png",
+                       f"Figure {figure_number}. E1 macro precision–recall at IoU 0.50, averaged over seeds", stats_path)
         fig.savefig(path, dpi=220)
         plt.close(fig)
-        f += 1
 
         # Use the first listed seed for each method and identify it in the figure.
         matrices = [(label, group["runs"][0], evaluation_dir(args.results, group["runs"][0]) / "confusion_matrix.png")
@@ -116,12 +117,12 @@ def main() -> None:
                 ax.imshow(plt.imread(path))
                 ax.set_title(f"{label}\n{run}", fontsize=10)
                 ax.axis("off")
-            path = exhibit(f"figure_{f:02d}_e1_confusion.png",
-                           f"Figure {f}. E1 confusion matrices for the indicated runs",
+            figure_number = args.figure_start + 1
+            path = exhibit(f"figure_{figure_number:02d}_e1_confusion.png",
+                           f"Figure {figure_number}. E1 confusion matrices for the indicated runs",
                            *(path for _, _, path in matrices))
             fig.savefig(path, dpi=220)
             plt.close(fig)
-            f += 1
         else:
             print("Skipped E1 confusion figure. Missing:", *(str(path) for _, _, path in matrices if not path.is_file()))
 
@@ -136,8 +137,9 @@ def main() -> None:
             ax.scatter(fps, ap, label=label)
         ax.set(xlabel="Throughput (frames/s)", ylabel="mAP@0.5:0.95 (%)")
         ax.legend(fontsize=9)
-        path = exhibit(f"figure_{f:02d}_accuracy_fps.png",
-                       f"Figure {f}. Held-out accuracy and throughput on the reference machine",
+        figure_number = args.figure_start + 2
+        path = exhibit(f"figure_{figure_number:02d}_accuracy_fps.png",
+                       f"Figure {figure_number}. Held-out accuracy and throughput on the reference machine",
                        stats_path, benchmark_path)
         fig.savefig(path, dpi=220)
         plt.close(fig)
