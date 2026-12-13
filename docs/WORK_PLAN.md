@@ -127,7 +127,7 @@ If training slips past Fri 11, cut E4 first, then reduce RT-DETR to fewer seeds 
 ## 6. Cross-review pairs (15 Dec)
 
 - Zikri809 reviews Qee110: do the report numbers match `results/`? Are the comparisons fair?
-- Qee110 reviews wan4qil: is the split leakage-free? Is the data analysis correct?
+- Qee110 reviewed wan4qil's frozen split and dataset counts. The [review](UVH26_SPLIT_REVIEW.md#frozen-split-cross-review-for-issue-25) includes the removal-ledger reconciliation, visual spot checks and residual leakage limits.
 - wan4qil reviews Naszrul-NZL: does the app handle bad input? Are the references real and in IEEE format?
 - Naszrul-NZL reviews Zikri809: can a newcomer reproduce everything from the README?
 
