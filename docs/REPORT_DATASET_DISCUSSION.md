@@ -74,7 +74,7 @@ The YOLO11s seeds ran on two laptops (RTX 2050 for seeds 0 and 1, RTX 4050 for s
 
 [20] M. A. Fischler and R. C. Bolles, "Random sample consensus: A paradigm for model fitting with applications to image analysis and automated cartography," *Communications of the ACM*, vol. 24, no. 6, pp. 381–395, 1981, doi: 10.1145/358669.358692.
 
-[21] D. Bolya, S. Foley, J. Hays, and J. Hoffman, "TIDE: A general toolbox for identifying object detection errors," in *Computer Vision – ECCV 2020*, 2020. [PENDING: pages and DOI]
+[21] D. Bolya, S. Foley, J. Hays, and J. Hoffman, "TIDE: A general toolbox for identifying object detection errors," in *Computer Vision – ECCV 2020*, 2020, pp. 558–573, doi: 10.1007/978-3-030-58580-8_33.
 
 ## Where each number comes from
 
@@ -95,5 +95,5 @@ The YOLO11s seeds ran on two laptops (RTX 2050 for seeds 0 and 1, RTX 4050 for s
 
 ## Before it goes in
 
-- References [18] to [21] have not been checked against the publisher pages yet, and [21] lacks pages and a DOI. Check them when the reference list is built (#11).
+- References [18] to [21] have not been checked against the publisher pages yet. The pages and DOI of [21] agree across several published reference lists, but the Springer page was not reachable here. Check them when the reference list is built (#11).
 - The leakage-audit verdicts need a second person before the report cites them.
