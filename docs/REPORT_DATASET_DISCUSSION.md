@@ -97,4 +97,4 @@ The YOLO11s seeds ran on two laptops (RTX 2050 for seeds 0 and 1, RTX 4050 for s
 ## Before it goes in
 
 - References [19] to [22] were checked against their Crossref records on 13 Dec (#25). Titles, authors, venues, pages and DOIs match.
-- The second check of the leakage audit is recorded in `docs/UVH26_SPLIT_REVIEW.md`. Its ledger follow-up is in #66, which is not merged yet.
+- The second check of the leakage audit is recorded in `docs/UVH26_SPLIT_REVIEW.md`. Its ledger follow-up, the reconciliation of all 128 verdict rows, was merged on 13 Dec (#66).
