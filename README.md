@@ -27,7 +27,7 @@ On macOS, leave out `--index-url ...`, because that index has no macOS wheels. T
 
 ### 2. Get the weights
 
-Weights are not in the repository. Download the trained checkpoints from the group's shared Drive folder and save them as:
+Weights are not in the repository. Download the trained checkpoints from the group's shared Drive folder, [PR-DA-Project artifacts](https://drive.google.com/drive/folders/1wLTKSmEwN_wyyzJ-PkJ10Bh3mNwq9_nX), and save them as:
 
 | Model in the app | File |
 | --- | --- |
@@ -58,4 +58,33 @@ The app gives a clear message, instead of crashing, for an unsupported file type
 | --- | --- | --- |
 | Linux, CPU only, Python 3.13, torch 2.15.0 (from PyPI), ultralytics 8.4.163, gradio 6.31.0, COCO weights | App launched. Image, video and every error case above checked | 9 Dec 2026 |
 | Windows 11, RTX 4050 Laptop GPU, Python 3.13, pinned torch 2.14.0, ultralytics 8.4.163, gradio 6.31.0, fine-tuned RT-DETR-l (E1 seed 0) weights | Image and a 20-frame video from the test split ran on the GPU. A `.txt` file, a corrupt `.jpg`, an empty `.png` and missing weights gave their messages. A blank image gave no detections | 11 Dec 2026 |
+| Windows 11, RTX 4050 Laptop GPU, Python 3.13.2, fresh clone and fresh `.venv`, pinned torch 2.14.0+cu126, ultralytics 8.4.163, gradio 6.31.0, fine-tuned YOLO11s (E1 seed 0) weights | Followed this README only. Test image gave 25 detections on the GPU. No upload, a `.txt` file and a corrupt `.jpg` gave their messages. Re-evaluation in "Reproduce a result" matched (issue #6) | 13 Dec 2026 |
 | A second member's machine, following these steps | Not checked yet (issue #22) | |
+
+## Reproduce a result
+
+These steps rebuild the test data and score one saved model again. Full experiment commands are in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+
+1. Install as in step 1 above.
+2. Get the dataset subset. Group members download the three zip files from the shared [PR-DA-Project UVH-26 subset](https://drive.google.com/drive/folders/190eRGwLPJ9gFMr8Lmy4LX8lXbJ0vWcmQ) folder and extract each one into `data/`, which gives `data/uvh26/images/` and `data/uvh26/annotations/`. Without Drive access, rebuild the same subset from the public dataset with `python src/data/download_uvh26_subset.py --n-train 3000 --n-val 800` (see [docs/SPLITS.md](docs/SPLITS.md)).
+3. Convert the labels to the YOLO format with the frozen split in `data/splits/`:
+
+   ```text
+   python src/data/coco_to_yolo.py --label-set both
+   ```
+
+   The test set must have 396 images in `data/uvh26/yolo_MV/images/test/`.
+4. Download a run's `weights/best.pt` from the [PR-DA-Project artifacts](https://drive.google.com/drive/folders/1wLTKSmEwN_wyyzJ-PkJ10Bh3mNwq9_nX) folder into the same path under `results/`, for example `results/E1/yolo11s_seed0/weights/best.pt`. Then check it against the recorded hash:
+
+   ```text
+   python src/check_artifacts.py
+   ```
+
+   The file you downloaded must be listed as present and matching. Files you did not download are listed as missing, which is expected.
+5. Score the model on the test set:
+
+   ```text
+   python src/evaluate.py --run results/E1/yolo11s_seed0
+   ```
+
+   This overwrites `results/E1/yolo11s_seed0/test/metrics.json`. Compare it with the committed file using `git diff`. On 13 Dec 2026 a fresh clone gave mAP@0.5:0.95 of 0.4455 against the committed 0.4454. One true positive changed, because some GPU operations are not deterministic.
