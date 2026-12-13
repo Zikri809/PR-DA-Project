@@ -50,7 +50,7 @@ python app.py
 
 Open http://127.0.0.1:7860 in a browser. Upload an image (`.jpg`, `.png`, `.bmp`, `.webp`, `.tif`) or a video (`.mp4`, `.avi`, `.mov`, `.mkv`, `.webm`), choose a model, set the confidence threshold and press **Detect**. Use `--port` to change the port and `--share` to get a temporary public link.
 
-The app gives a clear message, instead of crashing, for an unsupported file type, an empty or corrupt file, missing or unreadable weights, a video longer than 30 s or larger than 100 MB, and an input with no detections. The inference time shown covers `model.predict` (preprocessing, inference and postprocessing, which includes NMS for YOLO) on that machine. The speed numbers in the report come from `src/benchmark.py` on the reference machine, not from the app.
+The app gives a clear message, instead of crashing, for an unsupported file type, an empty or corrupt file, missing or unreadable weights, an image over 40 megapixels, a video longer than 30 s or larger than 100 MB, and an input with no detections. A JPEG that is cut off still runs, with a warning that part of the image may be missing. The inference time shown covers `model.predict` (preprocessing, inference and postprocessing, which includes NMS for YOLO) on that machine. The speed numbers in the report come from `src/benchmark.py` on the reference machine, not from the app.
 
 ### Checked on
 
