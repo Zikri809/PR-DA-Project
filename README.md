@@ -58,7 +58,7 @@ The app gives a clear message, instead of crashing, for an unsupported file type
 | --- | --- | --- |
 | Linux, CPU only, Python 3.13, torch 2.15.0 (from PyPI), ultralytics 8.4.163, gradio 6.31.0, COCO weights | App launched. Image, video and every error case above checked | 9 Dec 2026 |
 | Windows 11, RTX 4050 Laptop GPU, Python 3.13, pinned torch 2.14.0, ultralytics 8.4.163, gradio 6.31.0, fine-tuned RT-DETR-l (E1 seed 0) weights | Image and a 20-frame video from the test split ran on the GPU. A `.txt` file, a corrupt `.jpg`, an empty `.png` and missing weights gave their messages. A blank image gave no detections | 11 Dec 2026 |
-| Windows 11, RTX 4050 Laptop GPU, Python 3.13.2, fresh clone and fresh `.venv`, pinned torch 2.14.0+cu126, ultralytics 8.4.163, gradio 6.31.0, fine-tuned YOLO11s (E1 seed 0) weights | Followed this README only. Test image gave 25 detections on the GPU. No upload, a `.txt` file and a corrupt `.jpg` gave their messages. Re-evaluation in "Reproduce a result" matched (issue #6) | 13 Dec 2026 |
+| Windows 11, RTX 4050 Laptop GPU, Python 3.13.2, fresh clone and fresh `.venv`, pinned torch 2.14.0+cu126, ultralytics 8.4.163, gradio 6.31.0, fine-tuned YOLO11s (E1 seed 0) weights | Followed this README, except that the dataset zips (downloaded from Drive on 8 Dec) and `best.pt` were copied from a local checkout instead of downloaded again. `best.pt` matched the manifest hash. Test image gave 25 detections on the GPU. No upload, a `.txt` file and a corrupt `.jpg` gave their messages. Re-evaluation in "Reproduce a result" matched (issue #6) | 13 Dec 2026 |
 | A second member's machine, following these steps | Not checked yet (issue #22) | |
 
 ## Reproduce a result
