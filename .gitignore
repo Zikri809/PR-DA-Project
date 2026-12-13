@@ -23,6 +23,7 @@ results/**
 !results/**/metrics.json
 !results/stats/summary.json
 !results/benchmark/summary.json
+!results/benchmark_repeats/*/benchmark/summary.json
 !results/report/*
 !results/error_analysis/**/*.csv
 !results/error_analysis/**/summary.json
