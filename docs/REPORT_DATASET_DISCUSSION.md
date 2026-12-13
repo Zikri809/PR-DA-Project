@@ -10,7 +10,7 @@ The study uses UVH-26, released by the Indian Institute of Science under the CC 
 
 A fixed camera produces many frames of the same view, and UVH-26 releases no camera identifiers. If one view appears in both the training and test sets, test scores are inflated. The split therefore groups images by camera view. Two images count as the same view when ORB keypoint matching [20] gives a RANSAC homography [21] with at least 10 inliers. Candidate pairs were each image's 40 nearest neighbours by thumbnail correlation plus near-identical pairs by perceptual hash, which gave 131,105 candidate pairs and 3,351 verified same-view pairs. Connected groups of verified pairs stay in one partition. The official val split was kept as the validation set, and 851 train-pool images that share a view with it were removed. The remaining groups were split into training and test sets. An extra audit then compared each of the 430 test images with all 2,519 training and validation images, over 1,083,170 pairs. A check by eye found that 30 of the 124 flagged images show a training or validation camera. With 4 more images from their view groups, 34 were removed.
 
-**Table 2.** Dataset partitions after the camera-view split and the leakage audit
+**Table 2.** Dataset partitions after the camera-view split and the leakage audit. Box sizes use the width and height of each box on the 1280x720 images, as in the evaluation, not the area stored in the COCO files.
 
 | Partition | Images | View groups | MV boxes | ST boxes | MV boxes per image (mean) | Small / medium / large MV boxes |
 |---|---:|---:|---:|---:|---:|---|
@@ -60,7 +60,7 @@ Many confident background false positives looked like real vehicles, so a fixed 
 
 The findings have several limits that follow from the data. All frames come from one city in one month and were captured between 06:00 and 18:00, so the results say nothing about other cities, seasons or full night traffic. The only dark scenes are the greyscale night-mode frames, and the error analysis shows that YOLO11s loses most of its recall on them. The labels come from crowd annotators. The MV and ST sets differ by 6.6% in the number of training boxes, and the audit of background false positives shows that many visible vehicles, above all two-wheelers and vehicles at the image border, have no box at all. Precision is therefore underestimated, and per-class results for the car body types partly measure label ambiguity. The classes are unbalanced, and four classes (Mini-bus, Tempo-traveller, Van and Others) have fewer than 30 test boxes each, so their results are not reliable. The study uses 3,800 of the 26,646 frames, resized to 1280x720, and its validation and test numbers are not comparable with results on the official UVH-26 val split.
 
-The leakage control is approximate. UVH-26 gives no camera identifiers, so views were grouped by image matching, and a view that ORB cannot match, such as a night-mode frame of a camera seen by day, may still cross partitions. The audit checked the test set only, so a camera may still be shared between training and validation. Two test frames of one camera can fall into different view groups, which makes the camera-view confidence intervals slightly too narrow. One person judged the leakage audit.
+The leakage control is approximate. UVH-26 gives no camera identifiers, so views were grouped by image matching, and a view that ORB cannot match, such as a night-mode frame of a camera seen by day, may still cross partitions. The audit checked the test set only, so a camera may still be shared between training and validation. Two test frames of one camera can fall into different view groups, which makes the camera-view confidence intervals slightly too narrow. One person judged the 124 flagged frames. A second group member then checked that all 128 recorded verdicts match the final split, and a visual spot check agreed with the removal and retention decisions it covered. One retained pair could not be judged, because its partner is a dark frame.
 
 The YOLO11s seeds ran on two laptops (RTX 2050 for seeds 0 and 1, RTX 4050 for seed 2), so their seed spread may include a machine effect. The error analysis uses one operating point and counts boxes, so it does not show what each type costs in mAP. The label audit covers YOLO11s only, so it cannot show how much of the lower precision of RT-DETR-l comes from missing labels. The speed comes from one RTX 4050 laptop at batch size 1, 640 px and FP32, timed on 100 test images decoded beforehand, so it leaves out reading the image or video. Half precision, exported engines and edge devices were not tested. Despite these limits, both models used the same images, labels and split, so the comparison remains fair.
 
@@ -92,8 +92,9 @@ The YOLO11s seeds ran on two laptops (RTX 2050 for seeds 0 and 1, RTX 4050 for s
 | Background audit | `results/error_analysis/yolo11s_seed0/background_audit_summary.json` |
 | Speed settings and machine | `results/benchmark/summary.json` |
 | Training machines of the YOLO11s seeds | `results/E1/yolo11s_seed{0,1,2}/env.json`, Methodology Table M3 |
+| Second check of the leakage audit | `docs/UVH26_SPLIT_REVIEW.md` (Qee110, #25 and #66) |
 
 ## Before it goes in
 
-- References [19] to [22] have not been checked against the publisher pages yet. The pages and DOI of [22] agree across several published reference lists, but the Springer page was not reachable here. Check them when the reference list is built (#11).
-- The leakage-audit verdicts need a second person before the report cites them.
+- References [19] to [22] were checked against their Crossref records on 13 Dec (#25). Titles, authors, venues, pages and DOIs match.
+- The second check of the leakage audit is recorded in `docs/UVH26_SPLIT_REVIEW.md`. Its ledger follow-up is in #66, which is not merged yet.
