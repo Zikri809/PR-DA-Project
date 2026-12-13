@@ -10,7 +10,7 @@ For the live demonstration (issue #24, Rubric B "Gradio interface and live demon
    | --- | --- | --- |
    | YOLO11s | `results/E1/yolo11s_seed0/weights/best.pt` (from Qee110) | `weights/yolo11s.pt` |
    | RT-DETR-l | `results/E1/rtdetr-l_seed0/weights/best.pt` (from Zikri809) | `weights/rtdetr-l.pt` |
-   | YOLO11n | `results/E4/yolo11n_seed0/weights/best.pt` (own run) | `weights/yolo11n.pt` |
+   | YOLO11n | `E4/yolo11n_seed0/weights/best.pt` on the shared Drive (Zikri809's retrained run, the one in the report) | `weights/yolo11n.pt` |
 
 2. Make the demo inputs from the held-out test split, so nothing shown was used in training:
 
