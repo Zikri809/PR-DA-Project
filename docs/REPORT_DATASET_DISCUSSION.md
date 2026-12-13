@@ -10,7 +10,7 @@ The study uses UVH-26, released by the Indian Institute of Science under the CC 
 
 A fixed camera produces many frames of the same view, and UVH-26 releases no camera identifiers. If one view appears in both the training and test sets, test scores are inflated. The split therefore groups images by camera view. Two images count as the same view when ORB keypoint matching [20] gives a RANSAC homography [21] with at least 10 inliers. Candidate pairs were each image's 40 nearest neighbours by thumbnail correlation plus near-identical pairs by perceptual hash, which gave 131,105 candidate pairs and 3,351 verified same-view pairs. Connected groups of verified pairs stay in one partition. The official val split was kept as the validation set, and 851 train-pool images that share a view with it were removed. The remaining groups were split into training and test sets. An extra audit then compared each of the 430 test images with all 2,519 training and validation images, over 1,083,170 pairs. A check by eye found that 30 of the 124 flagged images show a training or validation camera. With 4 more images from their view groups, 34 were removed.
 
-**Table 2.** Dataset partitions after the camera-view split and the leakage audit
+**Table 2.** Dataset partitions after the camera-view split and the leakage audit. Box sizes use the width and height of each box on the 1280x720 images, as in the evaluation, not the area stored in the COCO files.
 
 | Partition | Images | View groups | MV boxes | ST boxes | MV boxes per image (mean) | Small / medium / large MV boxes |
 |---|---:|---:|---:|---:|---:|---|
