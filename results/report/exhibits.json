@@ -40,21 +40,21 @@
       "results/stats/summary.json"
     ]
   },
-  "figure_04_e1_pr.png": {
-    "caption": "Figure 4. E1 macro precision–recall at IoU 0.50, averaged over seeds",
+  "figure_05_e1_pr.png": {
+    "caption": "Figure 5. E1 macro precision–recall at IoU 0.50, averaged over seeds",
     "sources": [
       "results/stats/summary.json"
     ]
   },
-  "figure_05_e1_confusion.png": {
-    "caption": "Figure 5. E1 confusion matrices for the indicated runs",
+  "figure_06_e1_confusion.png": {
+    "caption": "Figure 6. E1 confusion matrices for the indicated runs",
     "sources": [
       "results/E1/yolo11s_seed0/test/confusion_matrix.png",
       "results/E1/rtdetr-l_seed0/test/confusion_matrix.png"
     ]
   },
-  "figure_06_accuracy_fps.png": {
-    "caption": "Figure 6. Held-out accuracy and throughput on the reference machine",
+  "figure_07_accuracy_fps.png": {
+    "caption": "Figure 7. Held-out accuracy and throughput on the reference machine",
     "sources": [
       "results/stats/summary.json",
       "results/benchmark/summary.json"
