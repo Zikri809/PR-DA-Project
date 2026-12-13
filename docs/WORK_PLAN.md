@@ -165,10 +165,10 @@ From `AGENTS.md` and the brief:
 
 ## 9. Definition of done (17 Dec)
 
-- [ ] Dataset source, license, classes, subset, split and leakage control documented.
-- [ ] E1–E3 done on the same frozen split, with mean ± std; speed measured on one reference machine.
-- [ ] All tables and plots generated from `results/`.
-- [ ] Error analysis with example images; limitations stated honestly.
-- [ ] Gradio app launches from a clean clone and handles bad input.
-- [ ] Google Doc report complete (Abstract to References) in JICT format with IEEE references.
-- [ ] Slides done; every member has rehearsed their part and the demo.
+- [x] Dataset source, license, classes, subset, split and leakage control are documented in [DATASET.md](DATASET.md) and [SPLITS.md](SPLITS.md).
+- [x] E1–E3 use the frozen 396-image test split. The [statistics](../results/stats/summary.json) record the runs and mean ± standard deviation for the three-seed configurations. The E2 COCO baseline is a single run. The [speed benchmark](../results/benchmark/summary.json) uses one RTX 4050 laptop.
+- [ ] Results tables and plots are generated from `results/`. Tables 4–9 were regenerated and compared with the tracked CSVs. The three tracked plots retain their image contents in the [numbering PR](https://github.com/Zikri809/PR-DA-Project/pull/65). Merge the PR to align their filenames with Figures 5–7 in the report.
+- [x] The [error analysis](ERROR_ANALYSIS.md) includes false-positive and false-negative galleries for both models. The shared report includes Error Analysis and Limitations sections covering the split, labels, operating point and hardware.
+- [x] The Gradio app accepts images and videos and handles invalid input. Qee110's Windows verification with a fine-tuned checkpoint is recorded in [issue #26](https://github.com/Zikri809/PR-DA-Project/issues/26).
+- [ ] The [shared report](https://docs.google.com/document/d/1cM7hq8jkJ_NBu25knTggaRa99G4oHMVQt9V8TYe9G_Q/edit) contains the Abstract through References and 22 numbered references. The final pass for [issue #5](https://github.com/Zikri809/PR-DA-Project/issues/5) needs to replace the author placeholders, clear the working-title label and template notes, and verify the exported layout against the JICT template.
+- [ ] Qee110's Results and Evaluation slides are recorded in [issue #18](https://github.com/Zikri809/PR-DA-Project/issues/18). The complete deck and rehearsal still need team confirmation. Use the [demo script](DEMO.md) for the live run-through.
