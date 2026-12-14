@@ -10,6 +10,12 @@ I ran `src/data/analyze_uvh26.py --root <repo>/data/uvh26` from a scratch direct
 
 The reviewed frame 863123 shows headlights in a dark scene, and its capture time is unverified. The dataset summary states that lighting conditions have not been systematically labeled. It reports the 396-image post-audit test list alongside the distinction that the camera-group JSON records the pre-audit count.
 
+### Follow-up on the removal ledger
+
+I reconciled all 128 verdict rows with the final split and the saved ORB hits. All 34 `same` verdicts match the removal list. The 94 `different` verdicts match the flagged frames still in test, and every recorded partner is still in train or validation. Every nonempty inlier count matches the saved score for that exact pair. A blank score means the recorded partner has no score in the ledger. Seven rows have blank scores, including three frames the scan flagged with a partner.
+
+I checked all seven unscored pairs visually. Fixed landmarks support the `same` verdicts, including the four frames added through a view group. For example, the traffic island and storefronts match for 173085 and 720090, while 173817 and 926467 both show the bend and blue fence visible in 719346. Each of the four supplemental removals shares a recorded group with a flagged removal. Frame 984715 and its dark partner 863123 remain hard to compare by eye. This spot check supports the removals reviewed here and leaves the residual leakage limitations above in place.
+
 ## Original dHash review
 
 PR #31 replaced the dHash splitter from PR #30 with the ORB-verified splitter.

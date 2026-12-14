@@ -32,6 +32,7 @@ IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 VIDEO_TYPES = {".mp4", ".avi", ".mov", ".mkv", ".webm"}
 MAX_VIDEO_MB = 100
 MAX_VIDEO_SECONDS = 30
+MAX_IMAGE_MEGAPIXELS = 40  # a 192 MP photo took about 5 s on CPU and sent a huge image back to the browser
 IMGSZ = 640
 MAX_TABLE_ROWS = 1000  # a long video can have tens of thousands of boxes
 
@@ -63,7 +64,10 @@ def load(label: str):
             # One warm-up pass, so the first timed request does not include model setup.
             model.predict(np.zeros((IMGSZ, IMGSZ, 3), np.uint8), imgsz=IMGSZ, device=device(), verbose=False)
         except Exception as error:  # a truncated or wrong .pt file fails in many ways
-            raise gr.Error(f"Could not load the {label} weights at {path}: {error}") from error
+            # Keep only the first line: Ultralytics adds a tip about its own demo model, which does not apply here.
+            reason = str(error).strip().splitlines()[0] if str(error).strip() else type(error).__name__
+            raise gr.Error(f"Could not load the {label} weights at {path}: {reason} "
+                           "Download the checkpoint again as described in the README.") from error
         _loaded[key] = model
     return _loaded[key]
 
@@ -98,11 +102,30 @@ def count_rows(rows: list[list]) -> list[list]:
     return [[name, total[name], peak[name]] for name in sorted(total, key=lambda c: (-total[c], c))]
 
 
+def looks_truncated(path: Path) -> bool:
+    """True if a JPEG or PNG is missing its end marker. OpenCV still decodes such a file and fills the
+    missing part with grey, printing only a warning on the server, so the user would never know."""
+    suffix = path.suffix.lower()
+    with path.open("rb") as handle:
+        head = handle.read(8)
+        handle.seek(max(0, path.stat().st_size - 1024))
+        tail = handle.read().rstrip(b"\x00")  # some cameras pad the file with zeros after the end marker
+    if head.startswith(b"\xff\xd8"):  # JPEG, whatever the extension says
+        return not tail.endswith(b"\xff\xd9")
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return b"IEND" not in tail[-12:]
+    return False  # other formats: no cheap check, leave them to OpenCV
+
+
 def detect_image(path: Path, model, conf: float):
     # OpenCV, not PIL: Ultralytics patches PIL's open to install an extra package when a file fails to decode.
     bgr = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if bgr is None:
         raise gr.Error("The image could not be read. The file may be corrupt.")
+    height, width = bgr.shape[:2]
+    if height * width > MAX_IMAGE_MEGAPIXELS * 1e6:
+        raise gr.Error(f"The image is {width}×{height} ({height * width / 1e6:.0f} MP). "
+                       f"The limit is {MAX_IMAGE_MEGAPIXELS} MP. Upload a smaller image.")
 
     start = time.perf_counter()
     result = model.predict(bgr, imgsz=IMGSZ, conf=conf, device=device(), verbose=False)[0]
@@ -165,9 +188,14 @@ def run(file, label: str, conf: float):
     kind = file_kind(path)
     model = load(label)
 
+    warnings = []
     if kind == "image":
         annotated, rows, seconds, frames = detect_image(path, model, conf)
         image_out, video_out = annotated, None
+        if looks_truncated(path):
+            warnings.append("The image file looks cut off (its end marker is missing). Part of the image may be "
+                            "grey, so detections there are missing. Upload the full file if you can.")
+            gr.Warning("The image file looks incomplete.")
     else:
         annotated, rows, seconds, frames = detect_video(path, model, conf)
         image_out, video_out = None, annotated
@@ -178,6 +206,7 @@ def run(file, label: str, conf: float):
     status = [f"**{label}** on {device().upper()} at confidence {conf:.2f}: {len(rows)} detections. "
               f"Inference time: {timing}. This times model.predict only (preprocessing, inference and postprocessing). "
               "The report's speed numbers come from src/benchmark.py on the reference machine."]
+    status += warnings
     if not rows:
         status.append("No vehicles were detected. Try a lower confidence threshold.")
         gr.Warning("No vehicles detected at this confidence threshold.")

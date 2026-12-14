@@ -43,7 +43,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=Path("results"))
     parser.add_argument("--table-start", type=int, default=4)
-    parser.add_argument("--figure-start", type=int, default=4)
+    parser.add_argument("--figure-start", type=int, default=5)
     args = parser.parse_args()
     if min(args.table_start, args.figure_start) < 1:
         parser.error("Starting numbers must be positive")

@@ -81,7 +81,7 @@ This study addresses these gaps with a controlled comparison of YOLO11s and RT-D
 
 [13] N. Carion, F. Massa, G. Synnaeve, N. Usunier, A. Kirillov, and S. Zagoruyko, "End-to-end object detection with transformers," in *Computer Vision – ECCV 2020*, 2020, pp. 213–229, doi: 10.1007/978-3-030-58452-8_13.
 
-[14] G. Varma, A. Subramanian, A. Namboodiri, M. Chandraker, and C. V. Jawahar, "IDD: A dataset for exploring problems of autonomous navigation in unconstrained environments," in *Proc. IEEE Winter Conf. Applications of Computer Vision (WACV)*, 2019, pp. 1743–1751.
+[14] G. Varma, A. Subramanian, A. Namboodiri, M. Chandraker, and C. V. Jawahar, "IDD: A dataset for exploring problems of autonomous navigation in unconstrained environments," in *Proc. IEEE Winter Conf. Applications of Computer Vision (WACV)*, 2019, pp. 1743–1751, doi: 10.1109/WACV.2019.00190.
 
 [15] P. K. Khoba, C. Parikh, R. Saluja, R. K. Sarvadevabhatla, and C. V. Jawahar, "A fine-grained vehicle detection (FGVD) dataset for unconstrained roads," in *Proc. 13th Indian Conf. Computer Vision, Graphics and Image Processing (ICVGIP)*, 2022, Art. no. 83, doi: 10.1145/3571600.3571626.
 
@@ -91,5 +91,4 @@ This study addresses these gaps with a controlled comparison of YOLO11s and RT-D
 
 ## Before it goes in
 
-- [9] still needs its volume, issue and pages from IEEE Xplore (the notes file has only the DOI).
 - Table 1 shortens the owners' rows. wan4qil checked the dataset rows ([4], [14]–[16]) in #41. Zikri809 and Qee110 should check the transformer rows ([6]–[8], [13]) and the YOLO rows ([10]–[12]).
