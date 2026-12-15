@@ -2,7 +2,8 @@
 
 Group: **Zikri809** (lead), **wan4qil**, **Qee110**, **Naszrul-NZL**
 Title: **Deep Learning-Based Object Detection for Urban Traffic Surveillance** (Title 1, decided 6 Dec 2026)
-Internal deadline: **Thursday 17 Dec 2026**. The official submission date is still to be announced.
+Internal deadline: **Thursday 17 Dec 2026** for the report and code. The official submission date is still to be announced.
+Presentation and live demo: **29 or 30 Dec 2026** (date not confirmed yet, see [issue #72](https://github.com/Zikri809/PR-DA-Project/issues/72)).
 Sources: [STTHK3013_Final_Project_Brief.md](STTHK3013_Final_Project_Brief.md) (requirements, rubrics) and [JICT_Report_Template.md](JICT_Report_Template.md) (report format, with IEEE references).
 
 The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for dataset/experimental design, quantitative evaluation and critical interpretation. The work is split equally (section 4), and everyone has a share of the evaluation. The Gradio UI is kept functional but simple.
@@ -14,7 +15,7 @@ The marks are mostly for evaluation: 55 of the 100 Rubric A marks are for datase
 | Title | Title 1, Deep Learning-Based Object Detection for Urban Traffic Surveillance |
 | Dataset | **UVH-26** (confirmed 6 Dec), see section 2 |
 | Report | **[Google Doc](https://docs.google.com/document/d/1cM7hq8jkJ_NBu25knTggaRa99G4oHMVQt9V8TYe9G_Q/edit)** (shared with all members). It has a JICT skeleton with each section's owner and issue number. Code, configs, results and figures stay in this repo. |
-| Tasks | **[GitHub issues](https://github.com/Zikri809/PR-DA-Project/issues)** #1–#26, one per task, with milestones M1 (8 Dec) to M4 (17 Dec). Close an issue from the PR that finishes it (`Closes #n`). |
+| Tasks | **[GitHub issues](https://github.com/Zikri809/PR-DA-Project/issues)** #1–#26, one per task, with milestones M1 (8 Dec) to M4 (17 Dec), and M5 for the presentation (29 or 30 Dec). Close an issue from the PR that finishes it (`Closes #n`). |
 | Kickoff | Done 6 Dec: roles and dataset confirmed; collaborators invited. |
 | GPUs | **Zikri809, Qee110, Naszrul-NZL** have local GPUs and each trains their own models. **wan4qil** has no GPU, so takes the data pipeline and error analysis, which run on a CPU. |
 | Framework | Ultralytics (YOLO11 and RT-DETR in one pipeline, so both use identical data loading, augmentation and metrics). Pin the exact versions in `requirements.txt`. |
@@ -107,7 +108,7 @@ If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence in
 - [ ] **Literature:** 3–4 papers on traffic surveillance systems, then merge all 12–16 papers from the group into one comparison table (study, dataset, method, metrics, limitation) and write the gap.
 - [ ] **Report:** Introduction, Literature Review; app screenshots. Proofread the whole document on 15 Dec.
 
-## 5. Timeline (6 → 17 Dec 2026)
+## 5. Timeline (6 → 17 Dec 2026, presentation 29 or 30 Dec)
 
 | Date | Milestone | Hand-off |
 |---|---|---|
@@ -119,8 +120,10 @@ If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence in
 | Sat 12 | Speed benchmark, final tables/plots; app uses final weights | Qee110 → report |
 | Sun 13 – Mon 14 | Error analysis; all report sections drafted in the Google Doc | everyone → Google Doc |
 | Tue 15 | Cross-review (section 6); finishing jobs (formatting, references, captions, proofreading); each member makes the slides for their own slot | |
-| Wed 16 | Run everything from a clean clone; full rehearsal including the live demo | |
-| **Thu 17** | **Internal deadline**: report, code and slides final | |
+| Wed 16 | Run everything from a clean clone | |
+| **Thu 17** | **Internal deadline**: report and code final | |
+| A few days before the presentation | Slides final; full rehearsal including the live demo | |
+| **29 or 30 Dec** | **Presentation and live demo** (date not confirmed yet) | |
 
 If training slips past Fri 11, cut E4 first, then reduce RT-DETR to fewer seeds (and say so in the report). Never cut the test-set evaluation or the error analysis.
 
@@ -170,5 +173,5 @@ From `AGENTS.md` and the brief:
 - [x] Results tables and plots are generated from `results/`. Tables 4–9 were regenerated and compared with the tracked CSVs. The [merged numbering PR](https://github.com/Zikri809/PR-DA-Project/pull/65) aligns the plot filenames with Figures 5–7 in the report and preserves the images.
 - [x] The [error analysis](ERROR_ANALYSIS.md) includes false-positive and false-negative galleries for both models. The shared report includes Error Analysis and Limitations sections covering the split, labels, operating point and hardware.
 - [x] The Gradio app launches from a clean clone, accepts images and videos, and handles invalid input. Zikri809 [verified the clean clone on 13 Dec](https://github.com/Zikri809/PR-DA-Project/issues/6#issuecomment-7674861786). The [README test log](../README.md#checked-on) records Qee110's independent Windows image, video, and invalid-input checks with a fine-tuned checkpoint ([issue #22](https://github.com/Zikri809/PR-DA-Project/issues/22)).
-- [ ] The [shared report](https://docs.google.com/document/d/1cM7hq8jkJ_NBu25knTggaRa99G4oHMVQt9V8TYe9G_Q/edit) contains the author line, Abstract through References, and 22 IEEE references in citation order. The exported A4 report keeps the captions with Tables 2, 4, and 10. The literature table still spans pages in the PDF and needs a layout that meets the single-page rule ([issue #5](https://github.com/Zikri809/PR-DA-Project/issues/5)).
-- [ ] Qee110's Results and Evaluation slides are recorded in [issue #18](https://github.com/Zikri809/PR-DA-Project/issues/18). The complete deck and rehearsal still need team confirmation. Use the [demo script](DEMO.md) for the live run-through.
+- [ ] The [shared report](https://docs.google.com/document/d/1cM7hq8jkJ_NBu25knTggaRa99G4oHMVQt9V8TYe9G_Q/edit) contains the author line, Abstract through References, and 22 IEEE references in citation order. The exported A4 report keeps the captions with Tables 2, 4, and 10. The literature table now fits on one page in the 15 Dec export ([issue #5](https://github.com/Zikri809/PR-DA-Project/issues/5)).
+- [ ] Slides and rehearsal are not part of the 17 Dec submission. They move to the presentation on 29 or 30 Dec ([issue #72](https://github.com/Zikri809/PR-DA-Project/issues/72)). Qee110's Results and Evaluation slides are recorded in [issue #18](https://github.com/Zikri809/PR-DA-Project/issues/18). Use the [demo script](DEMO.md) for the live run-through.
