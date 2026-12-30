@@ -1,6 +1,6 @@
 # Error analysis (EA, issue #10)
 
-**Status: draft.** Both E1 models are done: YOLO11s and RT-DETR-l, seeds 0 to 2 each. The background audit covers YOLO11s seed 0 and includes Qee110's second review.
+**Status: final.** Both E1 models are done: YOLO11s and RT-DETR-l, seeds 0 to 2 each. The background audit covers YOLO11s seed 0 and includes Qee110's second review.
 
 All numbers below come from `results/error_analysis/`, written by `src/analysis/error_analysis.py` and `src/analysis/background_audit.py`. Quote those files, not this page, if they change.
 
@@ -187,9 +187,10 @@ Things visible in the galleries:
 - Test-set groups such as greyscale frames (14 images), small objects (184 boxes) and rare classes are small, so their numbers are uncertain.
 - The labels themselves contain errors (see the audit), so part of what is counted as model error is annotation error.
 
-## Still to do
+## Task status
 
 - [x] Add RT-DETR-l seeds 0 to 2 and compare the two models.
 - [x] Qee110 rechecked all 60 verdicts in `background_audit.csv`.
-- [ ] Optional: audit a sample of RT-DETR-l background false positives.
-- [ ] Write the Discussion section (error patterns and limitations) of the report from this page.
+- [x] The Error Analysis and Limitations sections of the report are written from this page (see [REPORT_DATASET_DISCUSSION.md](REPORT_DATASET_DISCUSSION.md)).
+
+Not done: an audit of RT-DETR-l background false positives. It was optional, and the report names this limit.

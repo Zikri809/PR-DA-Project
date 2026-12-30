@@ -1,6 +1,6 @@
 # Methodology draft
 
-Prepared for issue #5. This is the source text for the Methodology section of the Google Doc. Every number comes from a file in this repository, and the file is named next to it. The section "Open items" at the end lists what is still missing before the text goes into the Google Doc.
+Prepared for issue #5. This is the source text for the Methodology section of the Google Doc. Every number comes from a file in this repository, and the file is named next to it. The text is now in the Google Doc. The section "Checks" at the end records what was checked before that.
 
 Table and figure numbers here (Figure M1, Table M1, and so on) are local to this file. Renumber them when the text goes into the report, because `src/make_tables.py` numbers the result exhibits after the report's own tables and figures (see [EXPERIMENTS.md](EXPERIMENTS.md), "Report generation").
 
@@ -186,16 +186,14 @@ The report uses these measures:
 - Seeds are fixed for the subset (42), the split (42), training (0, 1, 2), the bootstrap (42) and the sample figure (0).
 - Every table and plot in the report comes from `results/` through `src/stats.py` and `src/make_tables.py`. Weights, datasets and videos are not in git. The weights are on the group's shared Drive.
 
-## Open items
-
-These must be done before the text goes into the Google Doc:
+## Checks
 
 1. **YOLO11s machine.** Done. Table M3 matches the `env.json` of every E1 and E3 run. The YOLO11s `args.yaml` files differ from the RT-DETR-l ones only in the model, the learning rate, the path keys and, for seed 1, `resume`.
 2. **E2 and E4.** Done. The E2 scores are in `results/E2/` and the E4 runs are in `results/E4/`.
 3. **Speed.** Done. The results are in `results/benchmark/summary.json`.
-4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. Cite [D2], which is below. Its title, authors, venue and pages were checked against the Crossref record of its DOI. Someone in the group should still open the paper. The AP over IoU 0.50:0.95 and the size limits may be defined on the COCO evaluation page or in pycocotools and not in the 2014 paper. If so, Equations 5 and 6 need another source.
+4. **COCO metric reference.** Equations 5 and 6 follow the COCO evaluation. The report cites [D2] (its reference [18]) for the COCO weights and gives no separate source for the two equations. Its title, authors, venue and pages were checked against the Crossref record of its DOI. Someone in the group should still open the paper. The AP over IoU 0.50:0.95 and the size limits may be defined on the COCO evaluation page or in pycocotools and not in the 2014 paper. If so, Equations 5 and 6 need another source.
 5. **Which mAP to quote.** Done for all experiments. Quote the `src/stats.py` values in `results/report/`, not the Ultralytics validator values in `metrics.json`. For E1 RT-DETR-l, the report value of mAP@0.5:0.95 is 51.74 ± 0.95% and the validator value is 0.518 ± 0.010.
-6. **Numbering.** Renumber Figure M1, Tables M1 to M5 and Equations 1 to 6 to fit the report.
+6. **Numbering.** Done. The report uses its own numbers, and this file keeps the local ones.
 
 ## References used here
 
