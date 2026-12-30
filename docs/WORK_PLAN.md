@@ -72,41 +72,43 @@ The lead role adds only the kickoff, creating the Google Doc and the clean-clone
 
 If E4 is cut for time, Naszrul-NZL helps Qee110 with the bootstrap confidence intervals instead, so the shares stay even.
 
+All tasks below are finished, and their GitHub issues are closed. Some runs changed hands, so the table above shows who ran what.
+
 ### Zikri809
 - [x] **6 Dec:** Kickoff, repo access, Google Doc skeleton with section owners, GitHub issues.
-- [ ] Assign Naszrul-NZL to #19–#24 once they accept the repo invite.
-- [ ] **7 Dec:** `src/train.py` and `src/evaluate.py`, driven by configs. Fixed seeds. Every run saves its config, environment info, metrics JSON and plots to `results/<exp>/<model>_seed<k>/`. Pin torch, ultralytics and gradio in `requirements.txt` once the three GPU machines agree on versions.
-- [ ] **8–11 Dec:** E1 RT-DETR-l, 3 seeds; export test-set predictions for wan4qil.
-- [ ] **Literature:** 3–4 papers on DETR/RT-DETR, used to justify the transformer model.
-- [ ] **Report:** Abstract, Methodology (pipeline figure, implementation, experimental setup table), Conclusion. Final JICT formatting pass.
-- [ ] **16 Dec:** Run everything from a clean clone following the README.
+- [x] Assign Naszrul-NZL to #19–#24 once they accept the repo invite.
+- [x] **7 Dec:** `src/train.py` and `src/evaluate.py`, driven by configs. Fixed seeds. Every run saves its config, environment info, metrics JSON and plots to `results/<exp>/<model>_seed<k>/`. Pin torch, ultralytics and gradio in `requirements.txt` once the three GPU machines agree on versions.
+- [x] **8–11 Dec:** E1 RT-DETR-l, 3 seeds; export test-set predictions for wan4qil.
+- [x] **Literature:** 3–4 papers on DETR/RT-DETR, used to justify the transformer model.
+- [x] **Report:** Abstract, Methodology (pipeline figure, implementation, experimental setup table), Conclusion. Final JICT formatting pass.
+- [x] **16 Dec:** Run everything from a clean clone following the README.
 
 ### wan4qil
-- [ ] **6–7 Dec:** Run `src/data/download_uvh26_subset.py` and share the `data/uvh26/` folder (about 1 GB) with the three GPU owners. Write `src/data/coco_to_yolo.py` to turn the MV and ST JSONs into YOLO label files.
-- [ ] **7 Dec:** Leakage control. There are no camera IDs, so group images by camera view (e.g. perceptual hash or a background embedding, then clustering). Split by these groups into train / val / **test**, where test is carved out of the official train pool and official val is our val. Fixed seed. Commit `data/splits/*.txt`. Check for near-duplicates across splits and record the result.
-- [ ] **8 Dec (hand-off):** Freeze the splits and announce them; nobody changes them after this.
-- [ ] **8–10 Dec:** Data analysis (class distribution, boxes per image, box sizes, sample images with boxes drawn); write `docs/DATASET.md`.
-- [ ] **12–13 Dec:** EA error analysis from the exported predictions: false-positive/false-negative galleries, the most common class confusions (e.g. Hatchback/Sedan/SUV, Van/Tempo-traveller/Mini-bus), small vs large objects, crowded vs sparse scenes.
-- [ ] **Literature:** 3–4 papers on traffic datasets and mixed-traffic detection, used to explain why UVH-26 is a good choice.
-- [ ] **Report:** Dataset subsection and discussion of error patterns and limitations (lighting, one city, crowdsourced labels, subset size). Build and check the IEEE reference list.
+- [x] **6–7 Dec:** Run `src/data/download_uvh26_subset.py` and share the `data/uvh26/` folder (about 1 GB) with the three GPU owners. Write `src/data/coco_to_yolo.py` to turn the MV and ST JSONs into YOLO label files.
+- [x] **7 Dec:** Leakage control. There are no camera IDs, so group images by camera view (e.g. perceptual hash or a background embedding, then clustering). Split by these groups into train / val / **test**, where test is carved out of the official train pool and official val is our val. Fixed seed. Commit `data/splits/*.txt`. Check for near-duplicates across splits and record the result.
+- [x] **8 Dec (hand-off):** Freeze the splits and announce them; nobody changes them after this.
+- [x] **8–10 Dec:** Data analysis (class distribution, boxes per image, box sizes, sample images with boxes drawn); write `docs/DATASET.md`.
+- [x] **12–13 Dec:** EA error analysis from the exported predictions: false-positive/false-negative galleries, the most common class confusions (e.g. Hatchback/Sedan/SUV, Van/Tempo-traveller/Mini-bus), small vs large objects, crowded vs sparse scenes.
+- [x] **Literature:** 3–4 papers on traffic datasets and mixed-traffic detection, used to explain why UVH-26 is a good choice.
+- [x] **Report:** Dataset subsection and discussion of error patterns and limitations (lighting, one city, crowdsourced labels, subset size). Build and check the IEEE reference list.
 
 ### Qee110
-- [ ] **6–7 Dec:** Write `docs/EXPERIMENTS.md` from section 3; one-epoch smoke test on your GPU and collect the other two machines' timings, then agree the epoch budget and subset size with the group.
-- [ ] **8–11 Dec:** E1 YOLO11s and E3 (MV vs ST labels), 3 seeds each; export test predictions.
-- [ ] **11–12 Dec:** `src/benchmark.py`: speed for **all** models (Zikri809 runs it on the reference machine). `src/stats.py`: mean ± std across seeds plus bootstrap confidence intervals over test images. `src/make_tables.py`: builds every report table and plot (comparison table, PR curves, confusion matrices, accuracy-vs-FPS) from `results/`.
-- [ ] **Literature:** 3–4 papers on YOLO models for vehicle detection.
-- [ ] **Report:** Experimental Results; Discussion of the accuracy/speed/size trade-offs. Number and caption every figure and table, each linked to its `results/` file.
+- [x] **6–7 Dec:** Write `docs/EXPERIMENTS.md` from section 3; one-epoch smoke test on your GPU and collect the other two machines' timings, then agree the epoch budget and subset size with the group.
+- [x] **8–11 Dec:** E1 YOLO11s and E3 (MV vs ST labels), 3 seeds each; export test predictions.
+- [x] **11–12 Dec:** `src/benchmark.py`: speed for **all** models (Zikri809 runs it on the reference machine). `src/stats.py`: mean ± std across seeds plus bootstrap confidence intervals over test images. `src/make_tables.py`: builds every report table and plot (comparison table, PR curves, confusion matrices, accuracy-vs-FPS) from `results/`.
+- [x] **Literature:** 3–4 papers on YOLO models for vehicle detection.
+- [x] **Report:** Experimental Results; Discussion of the accuracy/speed/size trade-offs. Number and caption every figure and table, each linked to its `results/` file.
 
 ### Naszrul-NZL
-- [ ] **6–8 Dec:** Problem statement and measurable objectives (e.g. "compare YOLO11s and RT-DETR-l on mAP@0.5:0.95 and FPS on the same held-out test set").
-- [ ] **8–10 Dec:** E2 (COCO-pretrained vs fine-tuned, with a class-mapping table) and E4 (YOLO11n, 3 seeds).
-- [ ] **9–12 Dec:** `app.py` with Gradio:
+- [x] **6–8 Dec:** Problem statement and measurable objectives (e.g. "compare YOLO11s and RT-DETR-l on mAP@0.5:0.95 and FPS on the same held-out test set").
+- [x] **8–10 Dec:** E2 (COCO-pretrained vs fine-tuned, with a class-mapping table) and E4 (YOLO11n, 3 seeds).
+- [x] **9–12 Dec:** `app.py` with Gradio:
   - Input: image or video upload, model selector (YOLO11s / RT-DETR-l), confidence slider.
   - Output: annotated image/video, count per vehicle class, table of detections with confidence, inference time.
   - Error handling: wrong file type, corrupt file, no detections, missing weights, oversized video, each with a clear message.
-- [ ] **13 Dec:** "How to run the app" in the README, tested on a second member's machine.
-- [ ] **Literature:** 3–4 papers on traffic surveillance systems, then merge all 12–16 papers from the group into one comparison table (study, dataset, method, metrics, limitation) and write the gap.
-- [ ] **Report:** Introduction, Literature Review; app screenshots. Proofread the whole document on 15 Dec.
+- [x] **13 Dec:** "How to run the app" in the README, tested on a second member's machine.
+- [x] **Literature:** 3–4 papers on traffic surveillance systems, then merge all 12–16 papers from the group into one comparison table (study, dataset, method, metrics, limitation) and write the gap.
+- [x] **Report:** Introduction, Literature Review; app screenshots. Proofread the whole document on 15 Dec.
 
 ## 5. Timeline (6 → 17 Dec 2026, presentation 29 or 30 Dec)
 

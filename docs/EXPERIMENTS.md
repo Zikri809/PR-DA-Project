@@ -48,7 +48,7 @@ Budget for the slowest machine and each owner's total runs, including validation
 | --- | --- | --- |
 | Qee110 | YOLO11s on RTX 2050, batch 4 | **191.135 s** including validation, full frozen split, measured on 9 December |
 | Zikri809 | RT-DETR-l on RTX 4050, batch 4 | **174.8 s** including validation, full frozen split with the updated rates |
-| Naszrul-NZL | YOLO11n | Awaiting timing |
+| Naszrul-NZL | YOLO11n on RTX 4050, batch 4 | **70.4 s** including validation, full frozen split, measured on 11 December (`results/E4_first_run/yolo11n_seed0_dryrun/results.csv`) |
 
 The earlier RTX 2050 probe used 102 training and 32 validation images from the smoke subset, MV labels, 640 px, batch 4, seed 0, AMP, and 0 data-loader workers. It ran with PyTorch 2.10.0+cu128, CUDA 12.8, NVIDIA driver 610.62 and Ultralytics 8.4.230. It took 23.19 s, recorded in the epoch 1 `time` value in `results/smoke/yolo11s_seed0/results.csv`. [Timing posted to issue #13](https://github.com/Zikri809/PR-DA-Project/issues/13#issuecomment-7513023663).
 
