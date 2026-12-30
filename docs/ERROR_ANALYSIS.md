@@ -116,7 +116,7 @@ Precision / recall / F1, mean over three seeds. The SDs are in `per_class.csv`.
 | Others | 4 | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 | 0.0 | 18.3 |
 
 - **Recall and precision.** RT-DETR-l has higher recall and lower precision for every class except Others, which neither model detects.
-- **F1.** RT-DETR-l has the higher F1 only for Bus (0.66 against 0.62). Bicycle is equal (0.52). YOLO11s is higher for the other eleven classes with boxes found.
+- **F1 at confidence 0.25.** RT-DETR-l has the higher F1 only for Bus (0.66 against 0.62). Bicycle is equal (0.52). YOLO11s is higher for the other eleven classes with boxes found.
 - **Best classes.** Three-wheeler and Two-wheeler, the two most frequent classes, have the highest F1 for both models.
 - **Two-wheeler.** For YOLO11s, 155.7 of its 248.0 missed boxes per seed have no overlapping prediction at all, and 360.7 of its 649.7 false positives are background. RT-DETR-l cuts those missed boxes to 50.7, but has 986.0 background false positives for this class, 47% of all its background false positives.
 - **Car body types.** For both models, most missed car boxes are class errors, not missed vehicles.
@@ -171,6 +171,7 @@ The FP galleries show that many high-confidence background false positives are v
 
 - `results/error_analysis/<run>/false_positive_gallery.jpg`: the six highest-scoring false positives of each type (at most one per image).
 - `results/error_analysis/<run>/false_negative_gallery.jpg`: the six largest missed boxes of each type.
+- `results/error_analysis/<run>/error_examples.jpg`: three tiles for four of these types, for the report.
 
 Selection is deterministic, so the galleries show the clearest cases, not typical ones.
 

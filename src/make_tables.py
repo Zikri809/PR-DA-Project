@@ -111,9 +111,10 @@ def main() -> None:
         matrices = [(label, group["runs"][0], evaluation_dir(args.results, group["runs"][0]) / "confusion_matrix.png")
                     for label, group in e1["groups"].items()]
         if all(path.is_file() for _, _, path in matrices):
-            fig, axes = plt.subplots(1, len(matrices), figsize=(6 * len(matrices), 6), squeeze=False,
+            # Stacked, so the cell values stay readable at the width of an A4 page.
+            fig, axes = plt.subplots(len(matrices), 1, figsize=(8, 6.2 * len(matrices)), squeeze=False,
                                      layout="constrained")
-            for ax, (label, run, path) in zip(axes[0], matrices, strict=True):
+            for ax, (label, run, path) in zip(axes[:, 0], matrices, strict=True):
                 ax.imshow(plt.imread(path))
                 ax.set_title(f"{label}\n{run}", fontsize=10)
                 ax.axis("off")

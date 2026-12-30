@@ -49,7 +49,7 @@ This project fills the gap with a controlled comparison of YOLO11s and RT-DETR-l
 
 - **Two different designs.** YOLO11 is a one-stage CNN detector with NMS. RT-DETR is a transformer detector that predicts a set of boxes without NMS [9]. Comparing them tests the two main families of real-time detectors on the same data.
 - **Both target real-time use,** which a surveillance system needs. RT-DETR was designed for real-time speed [9], unlike the original DETR with its long schedule and weak small-object AP [8]. YOLO models are the usual choice in the vehicle-detection studies above (rows 2, 5–7, 11).
-- **The literature does not predict a winner** (gap 2), so the comparison is worth running.
+- **The literature does not settle the winner** (gap 2). The UVH-26 report favours RT-DETR on this data, but with one score per model and a private test set, so the comparison is worth running.
 - **One pipeline.** Ultralytics provides both with COCO weights, so data loading, augmentation and metrics are identical. The details and the limits of this choice (the two models differ in size, and their learning rates differ) are in [TRANSFORMER_LITERATURE.md](TRANSFORMER_LITERATURE.md).
 
 ## Draft paragraph for the Literature Review (issue #24)

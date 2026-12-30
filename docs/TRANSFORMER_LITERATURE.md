@@ -16,7 +16,7 @@ E1 needs a detector that differs in design from YOLO11s and still fits a surveil
 The choice has limits that the report must state.
 
 - The two models are not matched in size. Ultralytics lists YOLO11s at 9.4 million parameters and 21.6 GFLOPs [7]. E1 compares two practical models and cannot assign a difference to attention alone.
-- The literature does not predict a winner. RT-DETR led in the CCTV study [3], but YOLO11s scored higher than the smaller RT-DETR-R18 in the roadside study [4].
+- The literature does not settle the winner. RT-DETR led in the CCTV study [3] and in the UVH-26 report (arXiv:2511.02563), but YOLO11s scored higher than the smaller RT-DETR-R18 in the roadside study [4].
 - E1 uses initial learning rate 0.001 for YOLO11s and 0.0001 for RT-DETR-l, the rate its authors use [2]. Neither rate was tuned on our data.
 
 ## IEEE references

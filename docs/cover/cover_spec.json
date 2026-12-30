@@ -1,0 +1,14 @@
+{
+  "lang": "en",
+  "course": "STTHK3013 Pattern Recognition and Analysis (A)",
+  "semester": "SEMESTER 2026/2027 (A261)",
+  "title": "Deep Learning-Based Object Detection for Urban Traffic Surveillance",
+  "lecturer": "Dr. Mohamad Raziff bin Ramli",
+  "students": [
+    {"name": "WAN AQIL AMSYAR BIN MOHD ZAILANI", "matric": "306489"},
+    {"name": "MUHAMMAD NASZRUL BIN MOHD ZAIDI", "matric": "307476"},
+    {"name": "MUHAMMAD SYAUQI BIN MUHD SYUKRI", "matric": "307142"},
+    {"name": "MUHAMMAD ZIKRI BIN MOHD AMIN", "matric": "307385"}
+  ],
+  "pdf_title": "STTHK3013 Group Final Project Report"
+}
