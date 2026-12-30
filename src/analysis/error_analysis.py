@@ -333,6 +333,10 @@ def galleries(model_dir: Path, name: str, ground_truth: dict, names: list[str], 
     count += draw_gallery(fn_rows, model_dir / "false_negative_gallery.jpg",
                           f"{name}: largest missed ground-truth boxes of each type "
                           "(green = missed box, red = predictions)", per_row)
+    # Compact figure for the report. Three tiles per row keep the labels readable on an A4 page.
+    rows = dict(fp_rows + fn_rows)
+    draw_gallery([(key, rows[key]) for key in ("FP: class", "FP: background", "FN: class", "FN: missed")],
+                 model_dir / "error_examples.jpg", f"{name} (red = prediction, green = ground truth)", 3)
     return count
 
 

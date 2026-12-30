@@ -116,4 +116,6 @@ The manifest lists E1, E2, E3, E3_ST and E4 output directories relative to `resu
 
 The report statistics compute overall COCO AP from the exported predictions with up to 100 detections per frame. They use percentile confidence intervals from paired draws with replacement, keeping the evaluated seeds fixed. Each draw takes whole camera-view groups, because images from one view are not independent. The interval covers test-set variability for those checkpoints, not variation from retraining. Precision, recall and F1 come from `src/evaluate.py` at the fixed threshold above. Per-class AP comes from Ultralytics. The size bins use COCO AP.
 
+The two tuned rows of Table 4 come from `src/tune_threshold.py`. Run it once per E1 run with `--run results/E1/<run>`, then once with `--summary`. It needs `best.pt`, the validation images and the saved test predictions. The summary is `results/report/tuned_threshold_e1.csv`.
+
 Use `results/report/exhibits.json` to select the files, captions and source paths from the current report generation run. The report reserves Tables 1–3 and Figures 1–4, including the app screenshot as Figure 4. The script defaults start after those, and both starting numbers are configurable. An interim run leaves the numbers for missing tables or figures reserved so captions still match when the remaining results are added.
